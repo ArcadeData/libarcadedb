@@ -2,6 +2,10 @@ package com.arcadedb.nativelib;
 
 import com.arcadedb.database.Database;
 
+import java.util.ArrayList;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
 /** A thread-bound session of a database, owning at most one explicit transaction. */
 final class Session {
   private final NativeDatabase owner;
@@ -10,6 +14,7 @@ final class Session {
   private boolean              inTransaction;
   private long                 epoch;
   private volatile long        handle;
+  private final Set<Cursor>    cursors = ConcurrentHashMap.newKeySet();
 
   Session(final NativeDatabase owner) {
     this.owner = owner;
@@ -17,6 +22,31 @@ final class Session {
 
   void setHandle(final long handle) {
     this.handle = handle;
+  }
+
+  void track(final Cursor cursor) {
+    cursors.add(cursor);
+  }
+
+  void untrack(final Cursor cursor) {
+    cursors.remove(cursor);
+  }
+
+  private void closeCursors() {
+    RuntimeException failure = null;
+    for (final Cursor c : new ArrayList<>(cursors)) {
+      try {
+        c.closeAndReleaseHandle();
+      } catch (final RuntimeException e) {
+        if (failure == null)
+          failure = e;
+        else
+          failure.addSuppressed(e);
+      }
+    }
+    cursors.clear();
+    if (failure != null)
+      throw failure;
   }
 
   boolean isClosed() {
@@ -101,6 +131,7 @@ final class Session {
   void close() {
     checkUsable();
     try {
+      closeCursors();
       if (inTransaction)
         owner.database().rollback();
     } finally {
@@ -113,6 +144,11 @@ final class Session {
   /** Called by the database on close; never touches the transaction. */
   void markClosed() {
     closed = true;
+    try {
+      closeCursors();
+    } catch (final RuntimeException ignored) {
+      // the database is going away anyway
+    }
   }
 
   private void endTransaction() {

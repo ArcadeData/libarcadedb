@@ -4,6 +4,12 @@ import com.arcadedb.database.Database;
 import com.arcadedb.database.DatabaseFactory;
 import com.arcadedb.database.RID;
 import com.arcadedb.engine.ComponentFile;
+import com.arcadedb.query.sql.executor.Result;
+import com.arcadedb.query.sql.executor.ResultSet;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -78,6 +84,61 @@ public final class NativeLibApi {
 
   public static void rollback(final long session) {
     Handles.get(session, Session.class).rollback();
+  }
+
+  public static long query(final long session, final String language, final String text, final long params) {
+    final Session s = Handles.get(session, Session.class);
+    s.checkUsable();
+    s.checkNoForeignTransaction();
+    final ResultSet rs = s.database().query(language, text, args(params));
+    return register(s, new Cursor(s, rs));
+  }
+
+  public static long command(final long session, final String language, final String text, final long params) {
+    final Session s = Handles.get(session, Session.class);
+    s.checkUsable();
+    s.checkNoForeignTransaction();
+    final Map<String, Object> args = args(params);
+    final Database db = s.database();
+    if (s.inTransaction())
+      return register(s, new Cursor(s, db.command(language, text, args)));
+    final List<Result> rows = new ArrayList<>();
+    db.begin();
+    try {
+      try (final ResultSet rs = db.command(language, text, args)) {
+        while (rs.hasNext())
+          rows.add(rs.next());
+      }
+      db.commit();
+    } catch (final Throwable t) {
+      try {
+        if (db.isTransactionActive())
+          db.rollback();
+      } catch (final RuntimeException e) {
+        t.addSuppressed(e);
+      }
+      throw t;
+    }
+    return register(s, new Cursor(s, rows));
+  }
+
+  public static long next(final long cursor) {
+    return Handles.get(cursor, Cursor.class).next();
+  }
+
+  public static void closeCursor(final long cursor) {
+    Handles.remove(cursor, Cursor.class).close();
+  }
+
+  private static Map<String, Object> args(final long params) {
+    return params == 0 ? Map.of() : Params.of(params).toArgs();
+  }
+
+  private static long register(final Session s, final Cursor c) {
+    s.track(c);
+    final long h = Handles.register(c);
+    c.setHandle(h);
+    return h;
   }
 
   private static Value value(final long v) {
