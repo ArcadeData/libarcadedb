@@ -1,0 +1,5164 @@
+{
+  "reflection": [
+    {
+      "type": "com.arcadedb.GlobalConfiguration",
+      "methods": [
+        {
+          "name": "values",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.engine.LocalBucket$REUSE_SPACE_MODE",
+      "methods": [
+        {
+          "name": "values",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.engine.PaginatedComponentFile"
+    },
+    {
+      "type": "com.arcadedb.function.sql.coll.SQLFunctionDifference",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.coll.SQLFunctionIntersect",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.coll.SQLFunctionList",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.coll.SQLFunctionMap",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.coll.SQLFunctionSet",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.coll.SQLFunctionSymmetricDifference",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.coll.SQLFunctionUnionAll",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.graph.SQLFunctionAstar",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.graph.SQLFunctionBellmanFord",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.graph.SQLFunctionBoth",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.graph.SQLFunctionBothE",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.graph.SQLFunctionBothV",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.graph.SQLFunctionCCHShortestPath",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.graph.SQLFunctionDijkstra",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.graph.SQLFunctionDuanSSSP",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.graph.SQLFunctionIn",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.graph.SQLFunctionInE",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.graph.SQLFunctionInV",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.graph.SQLFunctionOut",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.graph.SQLFunctionOutE",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.graph.SQLFunctionOutV",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.graph.SQLFunctionShortestPath",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.math.SQLFunctionAbsoluteValue",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.math.SQLFunctionAverage",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.math.SQLFunctionCount",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.math.SQLFunctionEval",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.math.SQLFunctionMax",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.math.SQLFunctionMedian",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.math.SQLFunctionMin",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.math.SQLFunctionMode",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.math.SQLFunctionPercentile",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.math.SQLFunctionPow",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.math.SQLFunctionRandomInt",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.math.SQLFunctionSquareRoot",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.math.SQLFunctionStandardDeviation",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.math.SQLFunctionStandardDeviationP",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.math.SQLFunctionSum",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.math.SQLFunctionVariance",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.math.SQLFunctionVarianceP",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.misc.SQLFunctionBoolAnd",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.misc.SQLFunctionBoolOr",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.misc.SQLFunctionEnsureLabelTypes",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.misc.SQLFunctionUUID",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.misc.SQLFunctionVersion",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.text.SQLFunctionConcat",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.text.SQLFunctionStrcmpci",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.time.SQLFunctionCorrelate",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.time.SQLFunctionDelta",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.time.SQLFunctionInterpolate",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.time.SQLFunctionLag",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.time.SQLFunctionLead",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.time.SQLFunctionMovingAvg",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.time.SQLFunctionRank",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.time.SQLFunctionRate",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.time.SQLFunctionRowNumber",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.time.SQLFunctionSysdate",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.time.SQLFunctionTsFirst",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.time.SQLFunctionTsLast",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.time.SQLFunctionTsPercentile",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.vector.SQLFunctionVectorAvg",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.vector.SQLFunctionVectorMax",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.vector.SQLFunctionVectorMin",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.function.sql.vector.SQLFunctionVectorSum",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.graphql.query.GraphQLQueryEngineFactory"
+    },
+    {
+      "type": "com.arcadedb.gremlin.query.GremlinQueryEngineFactory"
+    },
+    {
+      "type": "com.arcadedb.log.LogFormatter",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.mongo.query.MongoQueryEngineFactory"
+    },
+    {
+      "type": "com.arcadedb.query.OperationType",
+      "methods": [
+        {
+          "name": "values",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.opencypher.ast.ClauseEntry$ClauseType",
+      "methods": [
+        {
+          "name": "values",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.opencypher.parser.CypherExpressionWalker$$TypeSwitch/0x00000fe0013efd50",
+      "methods": [
+        {
+          "name": "typeSwitch",
+          "parameterTypes": [
+            "java.lang.Object",
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.opencypher.query.OpenCypherQueryEngineFactory",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.BaseExpression",
+      "fields": [
+        {
+          "name": "expression"
+        },
+        {
+          "name": "identifier"
+        },
+        {
+          "name": "inputParam"
+        },
+        {
+          "name": "modifier"
+        },
+        {
+          "name": "number"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.BaseIdentifier",
+      "fields": [
+        {
+          "name": "levelZero"
+        },
+        {
+          "name": "suffix"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.CreateDocumentTypeStatement"
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.CreateIndexStatement",
+      "fields": [
+        {
+          "name": "engine"
+        },
+        {
+          "name": "keyTypes"
+        },
+        {
+          "name": "metadata"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "nullStrategy"
+        },
+        {
+          "name": "propertyList"
+        },
+        {
+          "name": "type"
+        },
+        {
+          "name": "typeName"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.CreateIndexStatement$Property",
+      "fields": [
+        {
+          "name": "collate"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "recordAttribute"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.CreatePropertyStatement",
+      "fields": [
+        {
+          "name": "attributes"
+        },
+        {
+          "name": "customProperties"
+        },
+        {
+          "name": "ofType"
+        },
+        {
+          "name": "propertyName"
+        },
+        {
+          "name": "propertyType"
+        },
+        {
+          "name": "typeName"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.CreateTypeAbstractStatement",
+      "fields": [
+        {
+          "name": "buckets"
+        },
+        {
+          "name": "customProperties"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "pageSize"
+        },
+        {
+          "name": "supertypes"
+        },
+        {
+          "name": "totalBucketNo"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.CreateVertexTypeStatement"
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.DDLStatement"
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.Expression",
+      "fields": [
+        {
+          "name": "arrayConcatExpression"
+        },
+        {
+          "name": "booleanValue"
+        },
+        {
+          "name": "json"
+        },
+        {
+          "name": "mathExpression"
+        },
+        {
+          "name": "rid"
+        },
+        {
+          "name": "whereCondition"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.FromClause",
+      "fields": [
+        {
+          "name": "item"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.FromItem",
+      "fields": [
+        {
+          "name": "alias"
+        },
+        {
+          "name": "bucket"
+        },
+        {
+          "name": "bucketList"
+        },
+        {
+          "name": "functionCall"
+        },
+        {
+          "name": "identifier"
+        },
+        {
+          "name": "index"
+        },
+        {
+          "name": "inputParam"
+        },
+        {
+          "name": "inputParams"
+        },
+        {
+          "name": "modifier"
+        },
+        {
+          "name": "resultSet"
+        },
+        {
+          "name": "rids"
+        },
+        {
+          "name": "schema"
+        },
+        {
+          "name": "statement"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.FunctionCall",
+      "fields": [
+        {
+          "name": "cachedFunction"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "params"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.Identifier"
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.InputParameter"
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.InsertBody",
+      "fields": [
+        {
+          "name": "contentArray"
+        },
+        {
+          "name": "contentInputParam"
+        },
+        {
+          "name": "contentJson"
+        },
+        {
+          "name": "identifierList"
+        },
+        {
+          "name": "setExpressions"
+        },
+        {
+          "name": "valueExpressions"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.InsertSetExpression",
+      "fields": [
+        {
+          "name": "left"
+        },
+        {
+          "name": "right"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.InsertStatement",
+      "fields": [
+        {
+          "name": "insertBody"
+        },
+        {
+          "name": "returnStatement"
+        },
+        {
+          "name": "selectStatement"
+        },
+        {
+          "name": "targetBucket"
+        },
+        {
+          "name": "targetBucketName"
+        },
+        {
+          "name": "targetType"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.LevelZeroIdentifier",
+      "fields": [
+        {
+          "name": "collection"
+        },
+        {
+          "name": "functionCall"
+        },
+        {
+          "name": "self"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.MathExpression",
+      "fields": [
+        {
+          "name": "childExpressions"
+        },
+        {
+          "name": "operators"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.NamedParameter"
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.PInteger",
+      "fields": [
+        {
+          "name": "value"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.PNumber"
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.Projection",
+      "fields": [
+        {
+          "name": "excludes"
+        },
+        {
+          "name": "items"
+        },
+        {
+          "name": "sourceColumns"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.ProjectionItem",
+      "fields": [
+        {
+          "name": "aggregate"
+        },
+        {
+          "name": "alias"
+        },
+        {
+          "name": "cachedDefaultAlias"
+        },
+        {
+          "name": "expression"
+        },
+        {
+          "name": "nestedProjection"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.SelectStatement",
+      "fields": [
+        {
+          "name": "groupBy"
+        },
+        {
+          "name": "letClause"
+        },
+        {
+          "name": "orderBy"
+        },
+        {
+          "name": "projection"
+        },
+        {
+          "name": "skip"
+        },
+        {
+          "name": "target"
+        },
+        {
+          "name": "unwind"
+        },
+        {
+          "name": "whereClause"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.SimpleNode",
+      "fields": [
+        {
+          "name": "children"
+        },
+        {
+          "name": "value"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.Statement",
+      "fields": [
+        {
+          "name": "limit"
+        },
+        {
+          "name": "originalStatement"
+        },
+        {
+          "name": "resultCacheable"
+        },
+        {
+          "name": "timeout"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.query.sql.parser.SuffixIdentifier",
+      "fields": [
+        {
+          "name": "identifier"
+        },
+        {
+          "name": "recordAttribute"
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.redis.query.RedisQueryEngineFactory"
+    },
+    {
+      "type": "com.arcadedb.schema.Type",
+      "methods": [
+        {
+          "name": "values",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.serializer.json.JSONObject$$TypeSwitch/0x00000fe0011bf220",
+      "methods": [
+        {
+          "name": "typeSwitch",
+          "parameterTypes": [
+            "java.lang.Object",
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.serializer.json.JSONObject$$TypeSwitch/0x00000fe001332310",
+      "methods": [
+        {
+          "name": "typeSwitch",
+          "parameterTypes": [
+            "java.lang.Object",
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.utility.AnsiLogFormatter",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.google.gson.internal.bind.JavaTimeTypeAdapters",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.sun.management.internal.PlatformMBeanProviderImpl",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.io.File"
+    },
+    {
+      "type": "java.lang.Boolean",
+      "methods": [
+        {
+          "name": "hashCode",
+          "parameterTypes": [
+            "boolean"
+          ]
+        },
+        {
+          "name": "toString",
+          "parameterTypes": [
+            "boolean"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.Byte",
+      "methods": [
+        {
+          "name": "hashCode",
+          "parameterTypes": [
+            "byte"
+          ]
+        },
+        {
+          "name": "toString",
+          "parameterTypes": [
+            "byte"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.Character",
+      "methods": [
+        {
+          "name": "hashCode",
+          "parameterTypes": [
+            "char"
+          ]
+        },
+        {
+          "name": "toString",
+          "parameterTypes": [
+            "char"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.Class",
+      "methods": [
+        {
+          "name": "cast",
+          "parameterTypes": [
+            "java.lang.Object"
+          ]
+        },
+        {
+          "name": "isInstance",
+          "parameterTypes": [
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.ClassLoader"
+    },
+    {
+      "type": "java.lang.Class[]"
+    },
+    {
+      "type": "java.lang.Double",
+      "methods": [
+        {
+          "name": "hashCode",
+          "parameterTypes": [
+            "double"
+          ]
+        },
+        {
+          "name": "toString",
+          "parameterTypes": [
+            "double"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.Exception"
+    },
+    {
+      "type": "java.lang.Float",
+      "methods": [
+        {
+          "name": "hashCode",
+          "parameterTypes": [
+            "float"
+          ]
+        },
+        {
+          "name": "toString",
+          "parameterTypes": [
+            "float"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.Integer",
+      "methods": [
+        {
+          "name": "hashCode",
+          "parameterTypes": [
+            "int"
+          ]
+        },
+        {
+          "name": "toString",
+          "parameterTypes": [
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.Iterable"
+    },
+    {
+      "type": "java.lang.Long",
+      "methods": [
+        {
+          "name": "hashCode",
+          "parameterTypes": [
+            "long"
+          ]
+        },
+        {
+          "name": "toString",
+          "parameterTypes": [
+            "long"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.Math"
+    },
+    {
+      "type": "java.lang.Object"
+    },
+    {
+      "type": "java.lang.Object[]"
+    },
+    {
+      "type": "java.lang.Runnable"
+    },
+    {
+      "type": "java.lang.RuntimeException"
+    },
+    {
+      "type": "java.lang.Short",
+      "methods": [
+        {
+          "name": "hashCode",
+          "parameterTypes": [
+            "short"
+          ]
+        },
+        {
+          "name": "toString",
+          "parameterTypes": [
+            "short"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.String"
+    },
+    {
+      "type": "java.lang.String$$StringConcat/0x00000fe001164800",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String[]"
+          ]
+        },
+        {
+          "name": "concat",
+          "parameterTypes": [
+            "java.lang.Object",
+            "java.lang.Object",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.String$$StringConcat/0x00000fe001184c00",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String[]"
+          ]
+        },
+        {
+          "name": "concat",
+          "parameterTypes": [
+            "java.lang.Object",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.String$$StringConcat/0x00000fe0011b4000",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String[]"
+          ]
+        },
+        {
+          "name": "concat",
+          "parameterTypes": [
+            "java.lang.Object",
+            "int",
+            "int",
+            "int",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.String$$StringConcat/0x00000fe0011b5c00",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String[]"
+          ]
+        },
+        {
+          "name": "concat",
+          "parameterTypes": [
+            "java.lang.Object",
+            "java.lang.Object",
+            "long"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.String$$StringConcat/0x00000fe001205400",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String[]"
+          ]
+        },
+        {
+          "name": "concat",
+          "parameterTypes": [
+            "java.lang.Object",
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.String$$StringConcat/0x00000fe00125c000",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String[]"
+          ]
+        },
+        {
+          "name": "concat",
+          "parameterTypes": [
+            "char",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.String$$StringConcat/0x00000fe00131c800",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String[]"
+          ]
+        },
+        {
+          "name": "concat",
+          "parameterTypes": [
+            "char",
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.String$$StringConcat/0x00000fe00132ec00",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String[]"
+          ]
+        },
+        {
+          "name": "concat",
+          "parameterTypes": [
+            "java.lang.Object",
+            "long"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.StringConcatHelper",
+      "methods": [
+        {
+          "name": "newStringOf",
+          "parameterTypes": [
+            "java.lang.Object"
+          ]
+        },
+        {
+          "name": "simpleConcat",
+          "parameterTypes": [
+            "java.lang.Object",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.StringConcatHelper$Concat1",
+      "methods": [
+        {
+          "name": "concat",
+          "parameterTypes": [
+            "int"
+          ]
+        },
+        {
+          "name": "concat",
+          "parameterTypes": [
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.String[]"
+    },
+    {
+      "type": "java.lang.System$Logger$Level",
+      "methods": [
+        {
+          "name": "values",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.lang.Thread",
+      "fields": [
+        {
+          "name": "contextClassLoader"
+        },
+        {
+          "name": "inheritableThreadLocals"
+        },
+        {
+          "name": "parkBlocker"
+        },
+        {
+          "name": "threadLocals"
+        }
+      ]
+    },
+    {
+      "type": "java.lang.Thread$ThreadNumbering"
+    },
+    {
+      "type": "java.lang.ThreadGroup",
+      "fields": [
+        {
+          "name": "parent"
+        }
+      ]
+    },
+    {
+      "type": "java.lang.Throwable"
+    },
+    {
+      "type": "java.lang.Void"
+    },
+    {
+      "type": "java.lang.annotation.Annotation[]"
+    },
+    {
+      "type": "java.lang.annotation.Documented"
+    },
+    {
+      "type": "java.lang.annotation.ElementType",
+      "methods": [
+        {
+          "name": "values",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.lang.annotation.ElementType[]"
+    },
+    {
+      "type": "java.lang.annotation.Inherited"
+    },
+    {
+      "type": "java.lang.annotation.Repeatable"
+    },
+    {
+      "type": "java.lang.annotation.Retention"
+    },
+    {
+      "type": "java.lang.annotation.RetentionPolicy",
+      "methods": [
+        {
+          "name": "values",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.lang.annotation.Target"
+    },
+    {
+      "type": "java.lang.classfile.Attribute[]"
+    },
+    {
+      "type": "java.lang.classfile.attribute.StackMapFrameInfo[]"
+    },
+    {
+      "type": "java.lang.invoke.BoundMethodHandle$Species_I",
+      "fields": [
+        {
+          "name": "argI0"
+        }
+      ],
+      "methods": [
+        {
+          "name": "make",
+          "parameterTypes": [
+            "java.lang.invoke.MethodType",
+            "java.lang.invoke.LambdaForm",
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.invoke.BoundMethodHandle$Species_LL",
+      "fields": [
+        {
+          "name": "argL0"
+        },
+        {
+          "name": "argL1"
+        }
+      ],
+      "methods": [
+        {
+          "name": "make",
+          "parameterTypes": [
+            "java.lang.invoke.MethodType",
+            "java.lang.invoke.LambdaForm",
+            "java.lang.Object",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.invoke.BoundMethodHandle$Species_LLL",
+      "fields": [
+        {
+          "name": "argL0"
+        },
+        {
+          "name": "argL1"
+        },
+        {
+          "name": "argL2"
+        }
+      ],
+      "methods": [
+        {
+          "name": "make",
+          "parameterTypes": [
+            "java.lang.invoke.MethodType",
+            "java.lang.invoke.LambdaForm",
+            "java.lang.Object",
+            "java.lang.Object",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.invoke.BoundMethodHandle$Species_LLLL",
+      "fields": [
+        {
+          "name": "argL0"
+        },
+        {
+          "name": "argL1"
+        },
+        {
+          "name": "argL2"
+        },
+        {
+          "name": "argL3"
+        }
+      ],
+      "methods": [
+        {
+          "name": "make",
+          "parameterTypes": [
+            "java.lang.invoke.MethodType",
+            "java.lang.invoke.LambdaForm",
+            "java.lang.Object",
+            "java.lang.Object",
+            "java.lang.Object",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.invoke.BoundMethodHandle$Species_LLLLL",
+      "fields": [
+        {
+          "name": "argL0"
+        },
+        {
+          "name": "argL1"
+        },
+        {
+          "name": "argL2"
+        },
+        {
+          "name": "argL3"
+        },
+        {
+          "name": "argL4"
+        }
+      ],
+      "methods": [
+        {
+          "name": "make",
+          "parameterTypes": [
+            "java.lang.invoke.MethodType",
+            "java.lang.invoke.LambdaForm",
+            "java.lang.Object",
+            "java.lang.Object",
+            "java.lang.Object",
+            "java.lang.Object",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.invoke.LambdaForm$Name[]"
+    },
+    {
+      "type": "java.lang.invoke.MethodHandleImpl",
+      "methods": [
+        {
+          "name": "selectAlternative",
+          "parameterTypes": [
+            "boolean",
+            "java.lang.invoke.MethodHandle",
+            "java.lang.invoke.MethodHandle"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.invoke.MethodHandleImpl$CountingWrapper"
+    },
+    {
+      "type": "java.lang.invoke.MethodHandle[]"
+    },
+    {
+      "type": "java.lang.invoke.VarHandle",
+      "fields": [
+        {
+          "name": "vform"
+        }
+      ]
+    },
+    {
+      "type": "java.lang.reflect.AnnotatedElement"
+    },
+    {
+      "type": "java.lang.reflect.Constructor"
+    },
+    {
+      "type": "java.lang.reflect.Executable"
+    },
+    {
+      "type": "java.lang.reflect.Field"
+    },
+    {
+      "type": "java.lang.reflect.Member"
+    },
+    {
+      "type": "java.lang.reflect.Method"
+    },
+    {
+      "type": "java.lang.reflect.Parameter"
+    },
+    {
+      "type": "java.lang.runtime.ObjectMethods",
+      "methods": [
+        {
+          "name": "eq",
+          "parameterTypes": [
+            "byte",
+            "byte"
+          ]
+        },
+        {
+          "name": "eq",
+          "parameterTypes": [
+            "char",
+            "char"
+          ]
+        },
+        {
+          "name": "eq",
+          "parameterTypes": [
+            "double",
+            "double"
+          ]
+        },
+        {
+          "name": "eq",
+          "parameterTypes": [
+            "float",
+            "float"
+          ]
+        },
+        {
+          "name": "eq",
+          "parameterTypes": [
+            "int",
+            "int"
+          ]
+        },
+        {
+          "name": "eq",
+          "parameterTypes": [
+            "long",
+            "long"
+          ]
+        },
+        {
+          "name": "eq",
+          "parameterTypes": [
+            "java.lang.Object",
+            "java.lang.Object"
+          ]
+        },
+        {
+          "name": "eq",
+          "parameterTypes": [
+            "short",
+            "short"
+          ]
+        },
+        {
+          "name": "eq",
+          "parameterTypes": [
+            "boolean",
+            "boolean"
+          ]
+        },
+        {
+          "name": "hashCombiner",
+          "parameterTypes": [
+            "int",
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.nio.ByteBuffer",
+      "fields": [
+        {
+          "name": "hb"
+        },
+        {
+          "name": "offset"
+        }
+      ]
+    },
+    {
+      "type": "java.nio.channels.spi.AbstractInterruptibleChannel",
+      "fields": [
+        {
+          "name": "interruptedTarget"
+        }
+      ]
+    },
+    {
+      "type": "java.nio.file.FileVisitOption",
+      "methods": [
+        {
+          "name": "values",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.nio.file.Path"
+    },
+    {
+      "type": "java.nio.file.attribute.PosixFilePermission",
+      "methods": [
+        {
+          "name": "values",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.sql.Date"
+    },
+    {
+      "type": "java.time.format.DateTimeFormatterBuilder$DateTimePrinterParser[]"
+    },
+    {
+      "type": "java.util.Collection"
+    },
+    {
+      "type": "java.util.Comparator"
+    },
+    {
+      "type": "java.util.EnumSet"
+    },
+    {
+      "type": "java.util.List"
+    },
+    {
+      "type": "java.util.Map"
+    },
+    {
+      "type": "java.util.Map$Entry"
+    },
+    {
+      "type": "java.util.Map$Entry[]"
+    },
+    {
+      "type": "java.util.Objects",
+      "methods": [
+        {
+          "name": "equals",
+          "parameterTypes": [
+            "java.lang.Object",
+            "java.lang.Object"
+          ]
+        },
+        {
+          "name": "hashCode",
+          "parameterTypes": [
+            "java.lang.Object"
+          ]
+        },
+        {
+          "name": "toString",
+          "parameterTypes": [
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.util.Optional"
+    },
+    {
+      "type": "java.util.Random"
+    },
+    {
+      "type": "java.util.ServiceLoader$Provider"
+    },
+    {
+      "type": "java.util.Set"
+    },
+    {
+      "type": "java.util.concurrent.Callable"
+    },
+    {
+      "type": "java.util.concurrent.CompletableFuture",
+      "fields": [
+        {
+          "name": "result"
+        },
+        {
+          "name": "stack"
+        }
+      ]
+    },
+    {
+      "type": "java.util.concurrent.CompletableFuture$Completion",
+      "fields": [
+        {
+          "name": "next"
+        }
+      ]
+    },
+    {
+      "type": "java.util.concurrent.ConcurrentLinkedQueue",
+      "fields": [
+        {
+          "name": "head"
+        },
+        {
+          "name": "tail"
+        }
+      ]
+    },
+    {
+      "type": "java.util.concurrent.ConcurrentLinkedQueue$Node",
+      "fields": [
+        {
+          "name": "item"
+        },
+        {
+          "name": "next"
+        }
+      ]
+    },
+    {
+      "type": "java.util.concurrent.ConcurrentMap"
+    },
+    {
+      "type": "java.util.concurrent.ForkJoinPool",
+      "fields": [
+        {
+          "name": "ctl"
+        },
+        {
+          "name": "parallelism"
+        },
+        {
+          "name": "runState"
+        },
+        {
+          "name": "termination"
+        },
+        {
+          "name": "threadIds"
+        }
+      ]
+    },
+    {
+      "type": "java.util.concurrent.ForkJoinTask",
+      "fields": [
+        {
+          "name": "aux"
+        },
+        {
+          "name": "status"
+        }
+      ]
+    },
+    {
+      "type": "java.util.concurrent.FutureTask",
+      "fields": [
+        {
+          "name": "runner"
+        },
+        {
+          "name": "state"
+        },
+        {
+          "name": "waiters"
+        }
+      ]
+    },
+    {
+      "type": "java.util.concurrent.ThreadLocalRandom$Access"
+    },
+    {
+      "type": "java.util.concurrent.ThreadPoolExecutor"
+    },
+    {
+      "type": "java.util.concurrent.atomic.AtomicBoolean",
+      "fields": [
+        {
+          "name": "value"
+        }
+      ]
+    },
+    {
+      "type": "java.util.concurrent.atomic.AtomicInteger"
+    },
+    {
+      "type": "java.util.concurrent.atomic.AtomicLong"
+    },
+    {
+      "type": "java.util.concurrent.atomic.AtomicReference",
+      "fields": [
+        {
+          "name": "value"
+        }
+      ]
+    },
+    {
+      "type": "java.util.concurrent.atomic.Striped64",
+      "fields": [
+        {
+          "name": "base"
+        },
+        {
+          "name": "cellsBusy"
+        }
+      ]
+    },
+    {
+      "type": "java.util.concurrent.locks.AbstractQueuedLongSynchronizer",
+      "fields": [
+        {
+          "name": "head"
+        },
+        {
+          "name": "state"
+        },
+        {
+          "name": "tail"
+        }
+      ]
+    },
+    {
+      "type": "java.util.concurrent.locks.AbstractQueuedSynchronizer$Node",
+      "fields": [
+        {
+          "name": "next"
+        },
+        {
+          "name": "prev"
+        },
+        {
+          "name": "status"
+        }
+      ]
+    },
+    {
+      "type": "java.util.concurrent.locks.ReadWriteLock"
+    },
+    {
+      "type": "java.util.function.BiFunction"
+    },
+    {
+      "type": "java.util.function.Consumer"
+    },
+    {
+      "type": "java.util.function.Function"
+    },
+    {
+      "type": "java.util.function.Predicate"
+    },
+    {
+      "type": "java.util.function.Supplier"
+    },
+    {
+      "type": "java.util.logging.ConsoleHandler",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.util.logging.FileHandler",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.util.logging.Handler[]"
+    },
+    {
+      "type": "java.util.logging.LogManager"
+    },
+    {
+      "type": "java.util.stream.Stream"
+    },
+    {
+      "type": "jdk.internal.classfile.impl.DirectCodeBuilder$DeferredLabel[]"
+    },
+    {
+      "type": "jdk.internal.classfile.impl.StackMapGenerator$Type[]"
+    },
+    {
+      "type": "jdk.internal.classfile.impl.Util$Writable[]"
+    },
+    {
+      "type": "jdk.internal.misc.Unsafe"
+    },
+    {
+      "type": "jdk.internal.org.jline.JdkConsoleProviderImpl",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "jdk.internal.util.OperatingSystem",
+      "methods": [
+        {
+          "name": "values",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "jdk.internal.vm.SharedThreadContainer",
+      "fields": [
+        {
+          "name": "closed"
+        },
+        {
+          "name": "virtualThreads"
+        }
+      ]
+    },
+    {
+      "type": "jdk.jshell.execution.impl.ConsoleImpl$ConsoleProviderImpl",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "jdk.management.jfr.internal.FlightRecorderMXBeanProvider",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.junit.platform.engine.TestDescriptor$Visitor[]"
+    },
+    {
+      "type": "sun.nio.fs.UnixException",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.security.jca.ProviderConfig[]"
+    },
+    {
+      "type": "sun.security.provider.NativePRNG",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.security.SecureRandomParameters"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.security.provider.SHA",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.text.resources.cldr.FormatData",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.text.resources.cldr.FormatData_en",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.text.resources.cldr.FormatData_en_US"
+    },
+    {
+      "type": "sun.util.cldr.CLDRLocaleProviderAdapter",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.util.locale.provider.FallbackLocaleProviderAdapter",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.util.logging.internal.LoggingProviderImpl",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.util.resources.cldr.TimeZoneNames",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.util.resources.cldr.TimeZoneNames_en",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.util.resources.cldr.TimeZoneNames_en_US"
+    },
+    {
+      "type": "sun.util.resources.cldr.provider.CLDRLocaleDataMetaInfo",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.util.resources.provider.NonBaseLocaleDataMetaInfo",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "proxy": [
+          "java.lang.annotation.Documented"
+        ]
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.reflect.InvocationHandler"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "proxy": [
+          "java.lang.annotation.Inherited"
+        ]
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.reflect.InvocationHandler"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "proxy": [
+          "java.lang.annotation.Repeatable"
+        ]
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.reflect.InvocationHandler"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "proxy": [
+          "java.lang.annotation.Retention"
+        ]
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.reflect.InvocationHandler"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "proxy": [
+          "java.lang.annotation.Target"
+        ]
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.reflect.InvocationHandler"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.GlobalConfiguration",
+          "interfaces": [
+            "com.arcadedb.utility.Callable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.GlobalConfiguration",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.GlobalConfiguration",
+          "interfaces": [
+            "java.util.function.IntSupplier"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.DatabaseFactory",
+          "interfaces": [
+            "java.lang.Runnable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.DatabaseInternal",
+          "interfaces": [
+            "java.util.concurrent.Callable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.DatabaseInternal",
+            "com.arcadedb.database.Record",
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.DeferredExistenceChecks",
+          "interfaces": [
+            "com.arcadedb.database.DeferredExistenceChecks$PatternCreate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.DeferredExistenceChecks"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.DocumentIndexer",
+          "interfaces": [
+            "java.util.function.Consumer"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.index.Index",
+            "com.arcadedb.database.RID"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.LocalDatabase",
+          "interfaces": [
+            "com.arcadedb.database.async.AsyncQuiesce"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.LocalDatabase",
+          "interfaces": [
+            "com.arcadedb.engine.FileManager$DroppedFileHandler"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.LocalDatabase"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.LocalDatabase",
+          "interfaces": [
+            "com.arcadedb.engine.RawRecordCallback"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.LocalDatabase",
+            "java.lang.String",
+            "com.arcadedb.database.RecordCallback"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.LocalDatabase",
+          "interfaces": [
+            "java.io.FilenameFilter"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.LocalDatabase",
+          "interfaces": [
+            "java.lang.Runnable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.LocalDatabase"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.LocalDatabase",
+          "interfaces": [
+            "java.util.concurrent.Callable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.LocalDatabase"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.LocalDatabase",
+            "com.arcadedb.database.Database$TRANSACTION_ISOLATION_LEVEL"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.LocalDatabase",
+            "com.arcadedb.database.Record",
+            "boolean"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.LocalDatabase",
+            "java.lang.String",
+            "com.arcadedb.database.RecordCallback",
+            "com.arcadedb.engine.ErrorRecordCallback"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.LocalDatabase",
+            "java.lang.String",
+            "boolean"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.LocalDatabase",
+            "java.util.concurrent.Callable"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.LocalDatabase",
+            "boolean"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.QueryMetricsRecorder",
+          "interfaces": [
+            "com.arcadedb.database.QueryMetricsRecorder"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.QueryTracer",
+          "interfaces": [
+            "com.arcadedb.database.QueryTracer"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.QueryTracer$Span",
+          "interfaces": [
+            "com.arcadedb.database.QueryTracer$Span"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.TransactionContext",
+          "interfaces": [
+            "com.arcadedb.utility.IntHashSet$IntConsumer"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.utility.IntHashSet"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.TransactionContext",
+          "interfaces": [
+            "com.arcadedb.utility.IntIntHashMap$EntryConsumer"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.TransactionContext"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.TransactionContext",
+          "interfaces": [
+            "com.arcadedb.utility.RidHashSet$EntryConsumer"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.utility.RidHashSet",
+            "com.arcadedb.utility.RidHashSet"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.TransactionContext",
+          "interfaces": [
+            "java.lang.Runnable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.TransactionContext"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.TransactionContext",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.TransactionContext",
+          "interfaces": [
+            "java.util.function.Predicate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "int",
+            "com.arcadedb.engine.LocalBucket",
+            "long"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.TransactionIndexContext",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.database.TransactionIndexContext",
+          "interfaces": [
+            "java.util.function.Predicate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.TransactionIndexContext"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.BucketIterator",
+          "interfaces": [
+            "java.util.concurrent.Callable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.engine.BucketIterator",
+            "long"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.ChannelReopenLog",
+          "interfaces": [
+            "java.util.function.LongSupplier"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.Dictionary",
+          "interfaces": [
+            "com.arcadedb.database.BasicDatabase$TransactionScope"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.engine.Dictionary",
+            "java.util.concurrent.atomic.AtomicInteger",
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.FlushPageIndex",
+          "interfaces": [
+            "java.util.function.BiFunction"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.engine.MutablePage",
+            "boolean[]"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.FlushPageIndex",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.FlushPageIndex",
+          "interfaces": [
+            "java.util.function.Predicate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.BasicDatabase"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.LocalBucket",
+          "interfaces": [
+            "com.arcadedb.utility.IntIntHashMap$EntryConsumer"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.serializer.json.JSONArray"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "int[]",
+            "int[]",
+            "int[]"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.LocalBucket",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.PageManager",
+          "interfaces": [
+            "com.arcadedb.engine.PageManager$ConcurrentPageAccessCallback"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.engine.PageManager",
+            "com.arcadedb.engine.PaginatedComponentFile",
+            "com.arcadedb.engine.MutablePage"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.engine.PaginatedComponentFile",
+            "com.arcadedb.engine.CachedPage"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.PageManager",
+          "interfaces": [
+            "java.util.Comparator"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.PageManager",
+          "interfaces": [
+            "java.util.function.BiFunction"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.PageManager",
+          "interfaces": [
+            "java.util.function.Supplier"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.PageManagerFlushThread",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.PageManagerFlushThread",
+          "interfaces": [
+            "java.util.function.Predicate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.Database"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.PaginatedComponent",
+          "interfaces": [
+            "java.util.function.IntUnaryOperator"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.PaginatedComponentFile",
+          "interfaces": [
+            "java.util.function.IntBinaryOperator"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.ScanReadAheadBudget",
+          "interfaces": [
+            "java.util.concurrent.ThreadFactory"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.TransactionManager",
+          "interfaces": [
+            "java.io.FilenameFilter"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.TransactionManager",
+          "interfaces": [
+            "java.lang.Runnable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.engine.TransactionManager"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.TransactionManager",
+          "interfaces": [
+            "java.util.concurrent.Callable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.engine.TransactionManager",
+            "boolean",
+            "com.arcadedb.engine.WALFile$FlushType",
+            "com.arcadedb.engine.WALFile",
+            "java.util.List",
+            "long",
+            "com.arcadedb.database.Binary"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.engine.TransactionManager$HousekeepingScheduler",
+          "interfaces": [
+            "java.util.concurrent.ThreadFactory"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.concurrent.atomic.AtomicInteger"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.function.cypher.CypherFunctionHelper",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.function.sql.SQLFunctionReflectionFactory",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.function.sql.SQLFunctionReflectionFactory",
+          "interfaces": [
+            "java.util.function.Predicate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.function.sql.misc.SQLStaticReflectiveFunction",
+          "interfaces": [
+            "java.util.Comparator"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.function.sql.vector.SQLFunctionVectorFuse",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.function.sql.vector.SQLFunctionVectorRerank",
+          "interfaces": [
+            "java.util.Comparator"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.index.lsm.LSMTreeIndex",
+          "interfaces": [
+            "com.arcadedb.database.RecordCallback"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.index.lsm.LSMTreeIndex",
+            "com.arcadedb.database.DatabaseInternal",
+            "boolean",
+            "java.util.concurrent.atomic.AtomicLong",
+            "long",
+            "int",
+            "com.arcadedb.index.Index$BuildIndexCallback"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.index.lsm.LSMTreeIndex",
+          "interfaces": [
+            "com.arcadedb.engine.ErrorRecordCallback"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.index.lsm.LSMTreeIndex"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.log.DefaultLogger",
+          "interfaces": [
+            "java.lang.Runnable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.ParallelScanProducerPool",
+          "interfaces": [
+            "com.arcadedb.utility.DedicatedThreadPool$WorkerFactory"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.QueryEngineManager",
+          "interfaces": [
+            "com.arcadedb.utility.DedicatedThreadPool$WorkerFactory"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.QueryEngineManager",
+          "interfaces": [
+            "java.util.function.Supplier"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.RunningQuery",
+          "interfaces": [
+            "com.arcadedb.query.RunningQuery$Registration"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.opencypher.ast.SimpleCypherStatement",
+          "interfaces": [
+            "java.util.function.Predicate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.opencypher.executor.CypherExecutionPlan",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.query.opencypher.executor.CypherFunctionFactory"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.opencypher.executor.steps.CreateStep",
+          "interfaces": [
+            "com.arcadedb.database.BasicDatabase$TransactionScope"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.query.opencypher.executor.steps.CreateStep",
+            "com.arcadedb.query.sql.executor.QueryStatistics",
+            "com.arcadedb.query.sql.executor.QueryStatistics",
+            "java.util.List",
+            "java.util.List"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.opencypher.optimizer.CypherOptimizer",
+          "interfaces": [
+            "java.util.function.Consumer"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.List"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.opencypher.parser.ClauseDispatcher",
+          "interfaces": [
+            "com.arcadedb.query.opencypher.parser.ClauseHandler"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.query.opencypher.parser.ClauseDispatcher"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.opencypher.parser.ClauseDispatcher",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.opencypher.rewriter.ExpressionRewriter",
+          "interfaces": [
+            "java.util.function.Supplier"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.sql.executor.FetchFromTypeExecutionStep",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.query.sql.executor.CommandContext"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.sql.executor.FetchFromTypeExecutionStep",
+          "interfaces": [
+            "java.util.function.ToIntFunction"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.sql.executor.SelectExecutionPlanner",
+          "interfaces": [
+            "java.util.function.ToIntFunction"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.sql.parser.CreateIndexStatement",
+          "interfaces": [
+            "com.arcadedb.index.Index$BuildIndexCallback"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.query.sql.parser.CreateIndexStatement",
+            "java.util.concurrent.atomic.AtomicLong",
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.sql.parser.CreateIndexStatement",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.sql.parser.CreateTypeAbstractStatement",
+          "interfaces": [
+            "com.arcadedb.database.async.AsyncQuiesce"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.sql.parser.CreateTypeAbstractStatement",
+          "interfaces": [
+            "java.lang.Runnable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.query.sql.parser.CreateTypeAbstractStatement",
+            "com.arcadedb.schema.Schema",
+            "java.lang.String",
+            "com.arcadedb.schema.DocumentType[]",
+            "java.util.Set",
+            "java.util.Map"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.sql.parser.CreateTypeAbstractStatement",
+          "interfaces": [
+            "java.util.concurrent.Callable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.query.sql.parser.CreateTypeAbstractStatement",
+            "com.arcadedb.schema.Schema",
+            "java.lang.String",
+            "java.lang.RuntimeException",
+            "com.arcadedb.schema.DocumentType[]",
+            "com.arcadedb.query.sql.executor.CommandContext",
+            "java.util.Map"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.sql.parser.FunctionCall",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.sql.parser.InsertBody",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.sql.parser.Projection",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.sql.parser.SelectStatement",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.query.sql.parser.SelectStatement"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.sql.parser.SelectStatement",
+          "interfaces": [
+            "java.util.function.IntFunction"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.query.sql.parser.SelectStatement",
+            "java.util.function.Function",
+            "com.arcadedb.query.sql.executor.CommandContext"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.sql.parser.Statement",
+          "interfaces": [
+            "java.util.function.BiPredicate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "boolean[]",
+            "boolean[]",
+            "java.util.EnumSet"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.query.sql.parser.Statement",
+          "interfaces": [
+            "java.util.function.Predicate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.List"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.schema.LocalDocumentType",
+          "interfaces": [
+            "java.util.concurrent.Callable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.schema.LocalDocumentType",
+            "com.arcadedb.engine.Bucket"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.schema.LocalDocumentType",
+            "java.lang.String",
+            "com.arcadedb.schema.Type",
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.schema.LocalDocumentType",
+          "interfaces": [
+            "java.util.function.BiFunction"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.schema.LocalDocumentType",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.schema.LocalSchema",
+          "interfaces": [
+            "java.util.concurrent.Callable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.schema.LocalSchema",
+            "java.lang.String",
+            "java.lang.String",
+            "int",
+            "int"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.schema.LocalSchema",
+            "long[]",
+            "java.util.concurrent.Callable",
+            "boolean[]",
+            "boolean",
+            "boolean[]"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Runnable",
+            "java.lang.RuntimeException[]"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.schema.LocalSchema",
+          "interfaces": [
+            "java.util.function.BiConsumer"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.google.gson.stream.JsonWriter",
+            "com.google.gson.Gson"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.schema.LocalSchema",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.schema.LocalSchema",
+          "interfaces": [
+            "java.util.function.LongUnaryOperator"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.schema.LocalSchema"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.schema.LocalSchema",
+          "interfaces": [
+            "java.util.function.Predicate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.schema.SortedIndexBuildRecoveryMarker",
+          "interfaces": [
+            "java.util.function.Predicate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.schema.TypeBuilder",
+          "interfaces": [
+            "com.arcadedb.database.async.AsyncQuiesce"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.schema.TypeBuilder",
+          "interfaces": [
+            "java.util.concurrent.Callable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.schema.TypeBuilder",
+            "com.arcadedb.schema.LocalSchema"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.schema.TypeBuilder",
+          "interfaces": [
+            "java.util.function.Supplier"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.schema.TypeBuilder"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.schema.TypeIndexBuilder",
+          "interfaces": [
+            "com.arcadedb.database.BasicDatabase$TransactionScope"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.schema.TypeIndexBuilder",
+            "java.util.List",
+            "int",
+            "com.arcadedb.index.Index[]",
+            "com.arcadedb.schema.LocalSchema",
+            "com.arcadedb.schema.LocalDocumentType",
+            "com.arcadedb.schema.Type[]"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.schema.TypeIndexBuilder",
+          "interfaces": [
+            "java.util.concurrent.Callable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.schema.TypeIndexBuilder",
+            "java.util.concurrent.Callable",
+            "com.arcadedb.schema.TypeIndexBuilder$ReplacedIndexDefinition[]",
+            "boolean",
+            "java.lang.Boolean[]",
+            "boolean[]",
+            "com.arcadedb.schema.LocalDocumentType",
+            "java.lang.Throwable[]"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.schema.TypeIndexBuilder",
+            "java.util.concurrent.Callable",
+            "java.lang.Boolean[]",
+            "com.arcadedb.schema.LocalSchema",
+            "com.arcadedb.index.Index[]"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.schema.TypeIndexBuilder",
+            "boolean",
+            "com.arcadedb.schema.LocalDocumentType",
+            "com.arcadedb.index.TypeIndex",
+            "com.arcadedb.index.TypeIndex[]",
+            "java.lang.RuntimeException[]",
+            "com.arcadedb.schema.TypeIndexBuilder$ReplacedIndexDefinition[]",
+            "boolean",
+            "boolean[]",
+            "boolean",
+            "com.arcadedb.schema.SortedIndexBuildRecoveryMarker[]",
+            "com.arcadedb.schema.SortedIndexBuildMetrics[]",
+            "com.arcadedb.schema.LocalSchema",
+            "com.arcadedb.schema.Type[]",
+            "java.util.List",
+            "com.arcadedb.index.Index[]",
+            "boolean"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.serializer.BinarySerializer",
+          "interfaces": [
+            "java.util.function.BooleanSupplier"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.utility.AnsiCode",
+          "interfaces": [
+            "com.arcadedb.utility.VariableParserListener"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "boolean"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.utility.CoarseClock",
+          "interfaces": [
+            "java.lang.Runnable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.utility.DedicatedThreadPool",
+          "interfaces": [
+            "java.util.concurrent.RejectedExecutionHandler"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.utility.DedicatedThreadPool",
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.utility.DedicatedThreadPool",
+          "interfaces": [
+            "java.util.concurrent.ThreadFactory"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.utility.DedicatedThreadPool$WorkerFactory",
+            "java.lang.String",
+            "java.util.concurrent.atomic.AtomicInteger"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.arcadedb.utility.LockManager",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.lang.management.ManagementFactory$PlatformMBeanFinder",
+          "interfaces": [
+            "java.util.function.BinaryOperator"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Class"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.lang.management.ManagementFactory$PlatformMBeanFinder",
+          "interfaces": [
+            "java.util.function.Predicate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.lang.runtime.ObjectMethods",
+          "interfaces": [
+            "java.util.function.Consumer"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.lang.runtime.SwitchBootstraps",
+          "interfaces": [
+            "java.util.function.Consumer"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "boolean",
+            "java.lang.Class",
+            "java.lang.Object[]",
+            "java.util.List",
+            "java.util.List"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Object[]",
+            "int",
+            "int",
+            "java.util.List",
+            "java.lang.Class",
+            "int",
+            "java.util.List",
+            "java.util.List",
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.nio.file.Files",
+          "interfaces": [
+            "java.lang.Runnable"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.io.Closeable"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.security.Provider",
+          "interfaces": [
+            "java.util.function.Supplier"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.time.format.DateTimeFormatter",
+          "interfaces": [
+            "java.time.temporal.TemporalQuery"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.time.format.DateTimeFormatterBuilder",
+          "interfaces": [
+            "java.time.temporal.TemporalQuery"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.time.temporal.TemporalAdjusters",
+          "interfaces": [
+            "java.time.temporal.TemporalAdjuster"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.ArrayDeque",
+          "interfaces": [
+            "java.util.function.Consumer"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.ArrayDeque"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.Comparator",
+          "interfaces": [
+            "java.io.Serializable",
+            "java.util.Comparator"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.Comparator",
+            "java.util.Comparator"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.Comparator",
+            "java.util.function.Function"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.function.Function"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.function.ToIntFunction"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.DualPivotQuicksort",
+          "interfaces": [
+            "java.util.DualPivotQuicksort$SortOperation"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.Map$Entry",
+          "interfaces": [
+            "java.io.Serializable",
+            "java.util.Comparator"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.ResourceBundle$Control",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.ResourceBundle$Control",
+          "interfaces": [
+            "java.util.function.Supplier"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.function.Function",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.function.Function",
+            "java.util.function.Function"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.function.Predicate",
+          "interfaces": [
+            "java.util.function.Predicate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.function.Predicate"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.function.Predicate",
+            "java.util.function.Predicate"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.logging.Level",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.logging.Level$KnownLevel",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.logging.SimpleFormatter",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.regex.CharPredicates",
+          "interfaces": [
+            "java.util.regex.Pattern$BmpCharPredicate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "int",
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.regex.CharPredicates",
+          "interfaces": [
+            "java.util.regex.Pattern$CharPredicate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Character$UnicodeBlock"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.regex.Pattern",
+          "interfaces": [
+            "java.util.regex.Pattern$BmpCharPredicate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "int"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "int",
+            "int"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.regex.Pattern$CharPredicate",
+            "java.util.regex.Pattern$CharPredicate"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.regex.Pattern",
+          "interfaces": [
+            "java.util.regex.Pattern$CharPredicate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "int"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "int",
+            "int"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.regex.Pattern$CharPredicate"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.regex.Pattern$CharPredicate",
+            "java.util.regex.Pattern$CharPredicate"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.stream.AbstractPipeline",
+          "interfaces": [
+            "java.util.function.Supplier"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.stream.AbstractPipeline"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.stream.Collectors",
+          "interfaces": [
+            "java.util.function.BiConsumer"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.function.Function",
+            "java.util.function.Function"
+          ]
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.function.Function",
+            "java.util.function.Supplier",
+            "java.util.function.BiConsumer"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.stream.Collectors",
+          "interfaces": [
+            "java.util.function.BinaryOperator"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.function.BinaryOperator"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.stream.Collectors",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.function.Supplier"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.stream.Collectors",
+          "interfaces": [
+            "java.util.function.Supplier"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.stream.IntPipeline",
+          "interfaces": [
+            "java.util.function.IntFunction"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.stream.IntPipeline",
+          "interfaces": [
+            "java.util.function.ToIntFunction"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.stream.MatchOps",
+          "interfaces": [
+            "java.util.function.Supplier"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.stream.MatchOps$MatchKind",
+            "java.util.function.Predicate"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.stream.ReferencePipeline",
+          "interfaces": [
+            "java.util.function.IntFunction"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.stream.SortedOps$RefSortingSink",
+          "interfaces": [
+            "java.util.function.Consumer"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.stream.Sink"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.stream.StreamSpliterators$WrappingSpliterator",
+          "interfaces": [
+            "java.util.stream.Sink"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.function.Consumer"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "java.util.zip.ZipFile$Source",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "jdk.internal.classfile.impl.ClassFileImpl",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "sun.management.spi.PlatformMBeanProvider$PlatformComponent",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Class"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "sun.management.spi.PlatformMBeanProvider$PlatformComponent",
+          "interfaces": [
+            "java.util.function.Predicate"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Class"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "sun.nio.fs.UnixSecureDirectoryStream",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "sun.nio.fs.UnixSecureDirectoryStream"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "sun.reflect.annotation.AnnotationParser",
+          "interfaces": [
+            "java.util.function.Supplier"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Class",
+            "java.nio.ByteBuffer",
+            "jdk.internal.reflect.ConstantPool",
+            "java.lang.Class"
+          ]
+        }
+      ]
+    },
+    {
+      "type": {
+        "lambda": {
+          "declaringClass": "sun.util.cldr.CLDRLocaleProviderAdapter",
+          "interfaces": [
+            "java.util.function.Function"
+          ]
+        }
+      },
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "glob": "META-INF/services/java.time.zone.ZoneRulesProvider"
+    },
+    {
+      "glob": "arcadedb-log.properties"
+    },
+    {
+      "glob": "com/arcadedb/arcadedb.properties"
+    }
+  ]
+}

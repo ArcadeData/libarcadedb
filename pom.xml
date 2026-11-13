@@ -81,9 +81,65 @@
   </build>
 
   <profiles>
-    <!-- Filled in Task 7: native-image shared library build. -->
+    <!--
+      Native shared library: the engine plus the @CEntryPoint layer as libarcadedb_core, which the C shim (libarcadedb) links
+      against. Run through scripts/build-native.sh, which reads GRAALVM_HOME, adds the platform linker options and builds the
+      shim. Build arguments adapted from ArcadeData/arcadedb-python native/pom.xml.
+    -->
     <profile>
       <id>native</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.graalvm.buildtools</groupId>
+            <artifactId>native-maven-plugin</artifactId>
+            <version>1.1.16</version>
+            <executions>
+              <execution>
+                <id>build-native</id>
+                <goals><goal>compile-no-fork</goal></goals>
+                <phase>package</phase>
+              </execution>
+            </executions>
+            <configuration>
+              <imageName>libarcadedb_core</imageName>
+              <sharedLibrary>true</sharedLibrary>
+              <metadataRepository><enabled>true</enabled></metadataRepository>
+              <buildArgs>
+                <buildArg>--no-fallback</buildArg>
+                <buildArg>-H:+ReportExceptionStackTraces</buildArg>
+                <buildArg>--add-modules=jdk.incubator.vector</buildArg>
+                <buildArg>--enable-native-access=ALL-UNNAMED</buildArg>
+                <!-- CE crash with the Vector API in images, oracle/graal#14751 -->
+                <buildArg>-H:-VectorAPISupport</buildArg>
+                <buildArg>--initialize-at-build-time=org.slf4j,org.slf4j.helpers,org.slf4j.spi,org.slf4j.event,org.slf4j.jul</buildArg>
+              </buildArgs>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+
+    <!--
+      Regenerates the reachability metadata: runs the JVM tests under GraalVM's tracing agent and merges what it records into
+      src/main/resources/META-INF/native-image/com.arcadedb/libarcadedb. Run: GRAALVM_HOME=... mvn -Ptrace verify
+      src/test/resources/trace-filter.json keeps the test tooling's own reflection out; the agent has no resource filter, so
+      remove the junit, assertj and maven resource globs it records from the merged file by hand before committing.
+    -->
+    <profile>
+      <id>trace</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <jvm>${env.GRAALVM_HOME}/bin/java</jvm>
+              <argLine>-agentlib:native-image-agent=config-merge-dir=${project.basedir}/src/main/resources/META-INF/native-image/com.arcadedb/libarcadedb,caller-filter-file=${project.basedir}/src/test/resources/trace-filter.json,access-filter-file=${project.basedir}/src/test/resources/trace-filter.json</argLine>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
     </profile>
   </profiles>
 </project>
