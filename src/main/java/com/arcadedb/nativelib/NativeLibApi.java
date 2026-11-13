@@ -2,6 +2,7 @@ package com.arcadedb.nativelib;
 
 import com.arcadedb.database.Database;
 import com.arcadedb.database.DatabaseFactory;
+import com.arcadedb.database.RID;
 import com.arcadedb.engine.ComponentFile;
 
 import java.util.Set;
@@ -77,6 +78,110 @@ public final class NativeLibApi {
 
   public static void rollback(final long session) {
     Handles.get(session, Session.class).rollback();
+  }
+
+  private static Value value(final long v) {
+    return Handles.get(v, Value.class);
+  }
+
+  public static int valueKind(final long v) {
+    return value(v).kind().code();
+  }
+
+  public static boolean valueBool(final long v) {
+    return value(v).asBool();
+  }
+
+  public static long valueInt(final long v) {
+    return value(v).asInt();
+  }
+
+  public static double valueFloat(final long v) {
+    return value(v).asFloat();
+  }
+
+  public static byte[] valueUtf8(final long v) {
+    return value(v).asUtf8();
+  }
+
+  public static byte[] valueBytes(final long v) {
+    return value(v).asBytes();
+  }
+
+  public static int[] valueDate(final long v) {
+    return value(v).asDate();
+  }
+
+  public static DateTimeParts valueDateTime(final long v) {
+    return value(v).asDateTime();
+  }
+
+  public static TimeParts valueTime(final long v) {
+    return value(v).asTime();
+  }
+
+  public static long[] valueDuration(final long v) {
+    return value(v).asDuration();
+  }
+
+  public static RID valueRid(final long v) {
+    return value(v).asRid();
+  }
+
+  public static String recordType(final long v) {
+    return value(v).recordType();
+  }
+
+  public static int recordKind(final long v) {
+    return value(v).recordKind();
+  }
+
+  public static long recordProperties(final long v) {
+    return value(v).recordProperties();
+  }
+
+  public static RID edgeOut(final long v) {
+    return value(v).edgeOut();
+  }
+
+  public static RID edgeIn(final long v) {
+    return value(v).edgeIn();
+  }
+
+  public static int listLen(final long v) {
+    return value(v).listLen();
+  }
+
+  public static long listGet(final long v, final int i) {
+    return value(v).listGet(i);
+  }
+
+  public static int mapLen(final long v) {
+    return value(v).mapLen();
+  }
+
+  public static byte[] mapKey(final long v, final int i) {
+    return value(v).mapKey(i);
+  }
+
+  public static long mapValue(final long v, final int i) {
+    return value(v).mapValue(i);
+  }
+
+  public static long mapGet(final long v, final String key) {
+    return value(v).mapGet(key);
+  }
+
+  public static int vectorDim(final long v) {
+    return value(v).vectorDim();
+  }
+
+  public static float[] vectorData(final long v) {
+    return value(v).vectorData();
+  }
+
+  public static void attachNative(final long v, final Runnable release) {
+    value(v).attachNative(release);
   }
 
   public static void shutdown() {
