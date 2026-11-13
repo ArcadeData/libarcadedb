@@ -50,13 +50,21 @@ public final class NativeLibApi {
   }
 
   public static long openSession(final long db) {
-    return Handles.register(Handles.get(db, NativeDatabase.class).openSession());
+    final Session s = Handles.get(db, NativeDatabase.class).openSession();
+    final long handle = Handles.register(s);
+    s.setHandle(handle);
+    return handle;
   }
 
   public static void closeSession(final long session) {
     final Session s = Handles.get(session, Session.class);
-    s.close();
-    Handles.remove(session, Session.class);
+    try {
+      s.close();
+    } finally {
+      // a wrong-thread call leaves the session open and its handle intact
+      if (s.isClosed())
+        s.releaseHandle();
+    }
   }
 
   public static void begin(final long session) {

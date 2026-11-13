@@ -9,9 +9,30 @@ final class Session {
   private volatile boolean     closed;
   private boolean              inTransaction;
   private long                 epoch;
+  private volatile long        handle;
 
   Session(final NativeDatabase owner) {
     this.owner = owner;
+  }
+
+  void setHandle(final long handle) {
+    this.handle = handle;
+  }
+
+  boolean isClosed() {
+    return closed;
+  }
+
+  /** Drops this session's handle from the table, if it is still there. */
+  void releaseHandle() {
+    final long h = handle;
+    if (h == 0)
+      return;
+    try {
+      Handles.remove(h, Session.class);
+    } catch (final ArgumentException ignored) {
+      // already released
+    }
   }
 
   Database database() {

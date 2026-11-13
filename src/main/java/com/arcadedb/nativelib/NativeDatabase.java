@@ -46,8 +46,10 @@ final class NativeDatabase {
   /** Marks every session closed without touching their transactions, then closes the engine database. */
   void close() {
     closed = true;
-    for (final Session s : sessions)
+    for (final Session s : sessions) {
       s.markClosed();
+      s.releaseHandle();
+    }
     sessions.clear();
     threadOwners.clear();
     try {

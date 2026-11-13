@@ -98,7 +98,10 @@ class SessionTest {
     final long sh = NativeLibApi.openSession(db);
     NativeLibApi.begin(sh);
     NativeLibApi.closeDatabase(db);
-    assertThatThrownBy(() -> NativeLibApi.begin(sh)).isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.begin(sh)).isInstanceOf(ArgumentException.class)
+        .hasMessage("invalid Session handle");
+    assertThatThrownBy(() -> NativeLibApi.closeSession(sh)).isInstanceOf(ArgumentException.class)
+        .hasMessage("invalid Session handle");
     assertThatThrownBy(() -> NativeLibApi.closeDatabase(db)).isInstanceOf(ArgumentException.class);
     assertThatThrownBy(() -> NativeLibApi.openSession(db)).isInstanceOf(ArgumentException.class);
   }
@@ -134,5 +137,25 @@ class SessionTest {
     assertThatThrownBy(() -> NativeLibApi.begin(sh)).isInstanceOf(ArgumentException.class);
     NativeLibApi.closeDatabase(NativeLibApi.openDatabase(p1, 0));
     NativeLibApi.closeDatabase(NativeLibApi.openDatabase(p2, 0));
+  }
+
+  @Test
+  void closeSessionFromAnotherThreadLeavesSessionUsable(@TempDir final Path dir) throws InterruptedException {
+    final long db = NativeLibApi.openDatabase(TempDirs.newDbPath(dir), NativeLibApi.OPEN_CREATE);
+    final long sh = NativeLibApi.openSession(db);
+    final AtomicReference<Throwable> error = new AtomicReference<>();
+    final Thread t = new Thread(() -> {
+      try {
+        NativeLibApi.closeSession(sh);
+      } catch (final Throwable e) {
+        error.set(e);
+      }
+    });
+    t.start();
+    t.join();
+    assertThat(error.get()).isInstanceOf(ArgumentException.class);
+    NativeLibApi.begin(sh);
+    NativeLibApi.commit(sh);
+    NativeLibApi.closeSession(sh);
   }
 }
