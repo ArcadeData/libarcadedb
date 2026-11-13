@@ -25,7 +25,12 @@ passes but the scan is limited to read-only memory.
 
 ## Go
 
-See `examples/go`.
+```bash
+examples/go/run.sh   # go test ./... (header copy check), then go run . (raw cgo calls)
+```
+
+The demo links `target/lib` through cgo and embeds an rpath to it, so `cd examples/go && go run .` also works without
+`DYLD_LIBRARY_PATH`. `examples/go/include/arcadedb.h` is a byte copy of `include/arcadedb.h`; `go test` fails when they differ.
 
 ## Rust
 
