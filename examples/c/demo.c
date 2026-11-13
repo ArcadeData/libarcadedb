@@ -34,6 +34,14 @@ static void must(const arcadedb_status st, char *err, const char *what) {
   exit(1);
 }
 
+/* The status is read into a local first: C leaves argument evaluation order unspecified, so `err` must not be read in the same call expression. */
+#define MUST(call, what)                          \
+  do {                                            \
+    err = NULL;                                   \
+    const arcadedb_status must_st_ = (call);      \
+    must(must_st_, err, what);                    \
+  } while (0)
+
 static void indent(const int depth) {
   printf("%*s", depth * 2, "");
 }
@@ -52,15 +60,15 @@ static void print_record(const arcadedb_value v, const int depth) {
   char *err = NULL;
   const int kind = arcadedb_value_record_kind(v);
   const char *type = arcadedb_value_record_type(v);
-  must(arcadedb_value_rid(v, &bucket, &pos, &err), err, "record rid");
+  MUST(arcadedb_value_rid(v, &bucket, &pos, &err), "record rid");
   printf("%s %s #%d:%" PRId64 "\n", kind >= 0 && kind <= 2 ? kinds[kind] : "?", type ? type : "?", bucket, pos);
   if (kind == ARCADEDB_RECORD_EDGE) {
     err = NULL;
-    must(arcadedb_value_edge_out(v, &bucket, &pos, &err), err, "edge out");
+    MUST(arcadedb_value_edge_out(v, &bucket, &pos, &err), "edge out");
     indent(depth + 1);
     printf("out = #%d:%" PRId64 "\n", bucket, pos);
     err = NULL;
-    must(arcadedb_value_edge_in(v, &bucket, &pos, &err), err, "edge in");
+    MUST(arcadedb_value_edge_in(v, &bucket, &pos, &err), "edge in");
     indent(depth + 1);
     printf("in  = #%d:%" PRId64 "\n", bucket, pos);
   }
@@ -79,19 +87,19 @@ static void print_value(const arcadedb_value v, const int depth) {
       break;
     case ARCADEDB_KIND_BOOL: {
       uint8_t b = 0;
-      must(arcadedb_value_bool(v, &b, &err), err, "bool");
+      MUST(arcadedb_value_bool(v, &b, &err), "bool");
       printf("%s\n", b ? "true" : "false");
       break;
     }
     case ARCADEDB_KIND_INT: {
       int64_t i = 0;
-      must(arcadedb_value_int(v, &i, &err), err, "int");
+      MUST(arcadedb_value_int(v, &i, &err), "int");
       printf("%" PRId64 "\n", i);
       break;
     }
     case ARCADEDB_KIND_FLOAT: {
       double d = 0;
-      must(arcadedb_value_float(v, &d, &err), err, "float");
+      MUST(arcadedb_value_float(v, &d, &err), "float");
       printf("%g\n", d);
       break;
     }
@@ -114,7 +122,7 @@ static void print_value(const arcadedb_value v, const int depth) {
       break;
     case ARCADEDB_KIND_DATE: {
       int32_t y = 0, m = 0, d = 0;
-      must(arcadedb_value_date(v, &y, &m, &d, &err), err, "date");
+      MUST(arcadedb_value_date(v, &y, &m, &d, &err), "date");
       printf("date %04d-%02d-%02d\n", y, m, d);
       break;
     }
@@ -122,7 +130,7 @@ static void print_value(const arcadedb_value v, const int depth) {
       int64_t secs = 0;
       int32_t nanos = 0, off = 0;
       uint8_t has_off = 0;
-      must(arcadedb_value_datetime(v, &secs, &nanos, &off, &has_off, &err), err, "datetime");
+      MUST(arcadedb_value_datetime(v, &secs, &nanos, &off, &has_off, &err), "datetime");
       const char *zone = arcadedb_value_zone(v);
       printf("datetime epoch=%" PRId64 ".%09d offset=%s zone=%s\n", secs, nanos, has_off ? "yes" : "no", zone ? zone : "none");
       break;
@@ -131,21 +139,21 @@ static void print_value(const arcadedb_value v, const int depth) {
       int64_t nanos = 0;
       int32_t off = 0;
       uint8_t has_off = 0;
-      must(arcadedb_value_time(v, &nanos, &off, &has_off, &err), err, "time");
+      MUST(arcadedb_value_time(v, &nanos, &off, &has_off, &err), "time");
       printf("time nanos_of_day=%" PRId64 "\n", nanos);
       break;
     }
     case ARCADEDB_KIND_DURATION: {
       int64_t secs = 0;
       int32_t nanos = 0;
-      must(arcadedb_value_duration(v, &secs, &nanos, &err), err, "duration");
+      MUST(arcadedb_value_duration(v, &secs, &nanos, &err), "duration");
       printf("duration %" PRId64 "s %dns\n", secs, nanos);
       break;
     }
     case ARCADEDB_KIND_RID: {
       int32_t bucket = 0;
       int64_t pos = 0;
-      must(arcadedb_value_rid(v, &bucket, &pos, &err), err, "rid");
+      MUST(arcadedb_value_rid(v, &bucket, &pos, &err), "rid");
       printf("rid #%d:%" PRId64 "\n", bucket, pos);
       break;
     }
@@ -177,7 +185,7 @@ static void print_value(const arcadedb_value v, const int depth) {
     case ARCADEDB_KIND_VECTOR: {
       const size_t dim = arcadedb_value_vector_dim(v);
       float *f = malloc(dim * sizeof(float));
-      must(arcadedb_value_vector_copy(v, f, dim, &err), err, "vector");
+      MUST(arcadedb_value_vector_copy(v, f, dim, &err), "vector");
       printf("vector[");
       for (size_t i = 0; i < dim; i++)
         printf("%s%g", i ? ", " : "", f[i]);
@@ -202,7 +210,7 @@ static void print_value(const arcadedb_value v, const int depth) {
 static void run(const arcadedb_session s, const char *lang, const char *text, const arcadedb_params p) {
   char *err = NULL;
   arcadedb_result r = 0;
-  must(arcadedb_command(s, lang, text, p, &r, &err), err, text);
+  MUST(arcadedb_command(s, lang, text, p, &r, &err), text);
   arcadedb_result_close(r);
 }
 
@@ -210,13 +218,13 @@ static void run(const arcadedb_session s, const char *lang, const char *text, co
 static arcadedb_params person_params(const char *name, const int y, const int m, const int d, const double score, const float emb[3]) {
   char *err = NULL;
   arcadedb_params p = arcadedb_params_new();
-  must(arcadedb_params_put_string(p, "name", name, strlen(name), &err), err, "put name");
+  MUST(arcadedb_params_put_string(p, "name", name, strlen(name), &err), "put name");
   err = NULL;
-  must(arcadedb_params_put_date(p, "born", y, m, d, &err), err, "put born");
+  MUST(arcadedb_params_put_date(p, "born", y, m, d, &err), "put born");
   err = NULL;
-  must(arcadedb_params_put_float(p, "score", score, &err), err, "put score");
+  MUST(arcadedb_params_put_float(p, "score", score, &err), "put score");
   err = NULL;
-  must(arcadedb_params_put_vector(p, "emb", emb, 3, &err), err, "put emb");
+  MUST(arcadedb_params_put_vector(p, "emb", emb, 3, &err), "put emb");
   return p;
 }
 
@@ -240,9 +248,9 @@ int main(void) {
   snprintf(path, sizeof path, "%s/demo-db", dir);
   arcadedb_database db = 0;
   arcadedb_session s = 0;
-  must(arcadedb_database_open(path, ARCADEDB_OPEN_CREATE, &db, &err), err, "open");
+  MUST(arcadedb_database_open(path, ARCADEDB_OPEN_CREATE, &db, &err), "open");
   err = NULL;
-  must(arcadedb_session_open(db, &s, &err), err, "session open");
+  MUST(arcadedb_session_open(db, &s, &err), "session open");
   printf("  database at %s\n", path);
 
   printf("3. SQL schema\n");
@@ -260,7 +268,7 @@ int main(void) {
       "CREATE (:Person {name: $name, born: $born, score: $score, embedding: $emb})";
   const float ann_emb[3] = {0.1f, 0.2f, 0.3f};
   const float bob_emb[3] = {0.3f, 0.2f, 0.1f};
-  must(arcadedb_begin(s, &err), err, "begin");
+  MUST(arcadedb_begin(s, &err), "begin");
   arcadedb_params p = person_params("Ann", 1990, 5, 17, 0.75, ann_emb);
   run(s, "opencypher", create_person, p);
   arcadedb_params_free(p);
@@ -270,20 +278,20 @@ int main(void) {
   run(s, "opencypher", "CREATE (:City {name: 'Rome'})", 0);
   run(s, "opencypher", "MATCH (p:Person), (c:City {name: 'Rome'}) CREATE (p)-[:LivesIn]->(c)", 0);
   err = NULL;
-  must(arcadedb_commit(s, &err), err, "commit");
+  MUST(arcadedb_commit(s, &err), "commit");
 
   printf("5. SQL query with a named parameter\n");
   p = arcadedb_params_new();
-  must(arcadedb_params_put_float(p, "min", 0.6, &err), err, "put min");
+  MUST(arcadedb_params_put_float(p, "min", 0.6, &err), "put min");
   arcadedb_result r = 0;
   err = NULL;
-  must(arcadedb_query(s, "sql", "SELECT name, born FROM Person WHERE score > :min ORDER BY name", p, &r, &err), err, "sql query");
+  MUST(arcadedb_query(s, "sql", "SELECT name, born FROM Person WHERE score > :min ORDER BY name", p, &r, &err), "sql query");
   arcadedb_params_free(p);
   arcadedb_value row = 0;
   int rows = 0;
   for (;;) {
     err = NULL;
-    must(arcadedb_result_next(r, &row, &err), err, "next");
+    MUST(arcadedb_result_next(r, &row, &err), "next");
     if (row == 0)
       break;
     rows++;
@@ -296,7 +304,7 @@ int main(void) {
     const arcadedb_value born = arcadedb_value_map_get(row, "born");
     int32_t y = 0, m = 0, d = 0;
     err = NULL;
-    must(arcadedb_value_kind(born) == ARCADEDB_KIND_DATE ? arcadedb_value_date(born, &y, &m, &d, &err) : ARCADEDB_ERROR, err, "born is a DATE");
+    MUST(arcadedb_value_kind(born) == ARCADEDB_KIND_DATE ? arcadedb_value_date(born, &y, &m, &d, &err) : ARCADEDB_ERROR, "born is a DATE");
     CHECK(y == 1990 && m == 5 && d == 17, "born is 1990-05-17");
   }
   CHECK(rows == 1, "exactly one row");
@@ -306,22 +314,21 @@ int main(void) {
   int32_t rome_b = -1;
   int64_t rome_p = -1;
   err = NULL;
-  must(arcadedb_query(s, "opencypher", "MATCH (c:City {name: 'Rome'}) RETURN c", 0, &r, &err), err, "rome query");
+  MUST(arcadedb_query(s, "opencypher", "MATCH (c:City {name: 'Rome'}) RETURN c", 0, &r, &err), "rome query");
   err = NULL;
-  must(arcadedb_result_next(r, &row, &err), err, "rome next");
+  MUST(arcadedb_result_next(r, &row, &err), "rome next");
   CHECK(row != 0 && arcadedb_value_kind(row) == ARCADEDB_KIND_RECORD, "single-element RETURN is a RECORD row");
   err = NULL;
-  must(arcadedb_value_rid(row, &rome_b, &rome_p, &err), err, "rome rid");
+  MUST(arcadedb_value_rid(row, &rome_b, &rome_p, &err), "rome rid");
   arcadedb_result_close(r);
 
   err = NULL;
-  must(arcadedb_query(s, "opencypher",
-                      "MATCH (p:Person)-[r:LivesIn]->(c:City) RETURN p, r, c.name AS city ORDER BY p.name", 0, &r, &err),
-       err, "graph query");
+  MUST(arcadedb_query(s, "opencypher",
+                      "MATCH (p:Person)-[r:LivesIn]->(c:City) RETURN p, r, c.name AS city ORDER BY p.name", 0, &r, &err), "graph query");
   rows = 0;
   for (;;) {
     err = NULL;
-    must(arcadedb_result_next(r, &row, &err), err, "next");
+    MUST(arcadedb_result_next(r, &row, &err), "next");
     if (row == 0)
       break;
     rows++;
@@ -337,7 +344,7 @@ int main(void) {
     int32_t ib = -2;
     int64_t ip = -2;
     err = NULL;
-    must(arcadedb_value_edge_in(edge, &ib, &ip, &err), err, "edge in");
+    MUST(arcadedb_value_edge_in(edge, &ib, &ip, &err), "edge in");
     CHECK(same_rid(ib, ip, rome_b, rome_p), "edge in equals the RID of Rome");
     size_t len = 0;
     const char *cs = arcadedb_value_string(city, &len);
@@ -348,11 +355,10 @@ int main(void) {
 
   printf("   Nested lists and maps (a list of maps)\n");
   err = NULL;
-  must(arcadedb_query(s, "opencypher",
-                      "MATCH (p:Person) RETURN collect({name: p.name, tags: [1, 'x']}) AS people", 0, &r, &err),
-       err, "nested query");
+  MUST(arcadedb_query(s, "opencypher",
+                      "MATCH (p:Person) RETURN collect({name: p.name, tags: [1, 'x']}) AS people", 0, &r, &err), "nested query");
   err = NULL;
-  must(arcadedb_result_next(r, &row, &err), err, "nested next");
+  MUST(arcadedb_result_next(r, &row, &err), "nested next");
   printf("  ");
   print_value(row, 1);
   CHECK(row != 0 && arcadedb_value_kind(arcadedb_value_map_get(row, "people")) == ARCADEDB_KIND_LIST, "collect returns a LIST");
@@ -379,9 +385,9 @@ int main(void) {
 
   printf("8. Close and shut down\n");
   err = NULL;
-  must(arcadedb_session_close(s, &err), err, "session close");
+  MUST(arcadedb_session_close(s, &err), "session close");
   err = NULL;
-  must(arcadedb_database_close(db, &err), err, "database close");
+  MUST(arcadedb_database_close(db, &err), "database close");
   arcadedb_shutdown();
 
   char cmd[300];

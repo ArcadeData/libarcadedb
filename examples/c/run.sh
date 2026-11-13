@@ -19,7 +19,20 @@ esac
 cd "$OUT"
 if [ "${LEAK_CHECK:-0}" = 1 ]; then
   case "$(uname -s)" in
-    Darwin) MallocStackLogging=1 leaks --atExit -- "$OUT/demo" ;;
+    Darwin)
+      # leaks scans only read-only memory of a process without get-task-allow, so sign the demo with it.
+      cat > "$OUT/entitlements.plist" << 'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>com.apple.security.get-task-allow</key><true/></dict></plist>
+PLIST
+      codesign -s - -f --entitlements "$OUT/entitlements.plist" "$OUT/demo"
+      MallocStackLogging=1 leaks --atExit -- "$OUT/demo" 2>&1 | tee "$OUT/leaks.out"
+      if grep -q "not debuggable" "$OUT/leaks.out"; then
+        echo "leaks could not scan the whole process (not debuggable)" >&2
+        exit 1
+      fi
+      grep -q "0 leaks for 0 total leaked bytes" "$OUT/leaks.out" ;;
     *) valgrind --leak-check=full --errors-for-leak-kinds=definite --error-exitcode=1 "$OUT/demo" ;;
   esac
 else
