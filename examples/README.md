@@ -1,0 +1,32 @@
+# libarcadedb examples
+
+Each demo runs the same script against a fresh temporary database: schema in SQL, typed params in Cypher, queries walked
+by value kind, record and nested value printing, and the classified error JSON for a parse error and a duplicate key.
+Each exits non-zero on any failed check.
+
+## Build the library
+
+```bash
+export GRAALVM_HOME=/path/to/graalvm-community-jdk-25
+scripts/build-native.sh
+```
+
+This produces `target/lib` (`libarcadedb` the C shim and `libarcadedb_core` the native image; see the top-level README).
+
+## C
+
+```bash
+examples/c/run.sh              # builds examples/c/demo.c with -Werror, runs it
+LEAK_CHECK=1 examples/c/run.sh # under valgrind (Linux) or leaks (macOS); fails on a definite leak
+```
+
+On macOS `leaks` can only scan a process that carries the `get-task-allow` entitlement; without it the run still
+passes but the scan is limited to read-only memory.
+
+## Go
+
+See `examples/go`.
+
+## Rust
+
+See `examples/rust`.
