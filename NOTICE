@@ -1,0 +1,6 @@
+libarcadedb
+Copyright 2026-present Arcade Data Ltd
+
+This product includes build settings adapted from ArcadeData/arcadedb-python
+(https://github.com/ArcadeData/arcadedb-python), licensed under the Apache License 2.0,
+for building the ArcadeDB engine as a GraalVM native-image shared library.
