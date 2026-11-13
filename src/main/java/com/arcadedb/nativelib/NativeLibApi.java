@@ -180,6 +180,67 @@ public final class NativeLibApi {
     return value(v).vectorData();
   }
 
+  public static long paramsNew() {
+    return Params.newRoot();
+  }
+
+  public static void paramsFree(final long p) {
+    Params.free(p);
+  }
+
+  public static void putNull(final long p, final String name) {
+    Params.of(p).put(name, null);
+  }
+
+  public static void putBool(final long p, final String name, final boolean v) {
+    Params.of(p).put(name, v);
+  }
+
+  public static void putInt(final long p, final String name, final long v) {
+    Params.of(p).put(name, v);
+  }
+
+  public static void putFloat(final long p, final String name, final double v) {
+    Params.of(p).put(name, v);
+  }
+
+  public static void putDecimal(final long p, final String name, final String text) {
+    Params.of(p).put(name, Params.decimal(text));
+  }
+
+  public static void putString(final long p, final String name, final String v) {
+    Params.of(p).put(name, v);
+  }
+
+  public static void putBytes(final long p, final String name, final byte[] v) {
+    Params.of(p).put(name, v == null ? null : v.clone());
+  }
+
+  public static void putDate(final long p, final String name, final int y, final int m, final int d) {
+    Params.of(p).put(name, Params.date(y, m, d));
+  }
+
+  public static void putDateTime(final long p, final String name, final long epochSeconds, final int nanos,
+      final int offsetSeconds, final boolean hasOffset, final String zoneId) {
+    Params.of(p).put(name, Params.dateTime(epochSeconds, nanos, offsetSeconds, hasOffset, zoneId));
+  }
+
+  public static void putRid(final long p, final String name, final int bucket, final long position) {
+    Params.of(p).put(name, Params.rid(bucket, position));
+  }
+
+  public static void putVector(final long p, final String name, final float[] v) {
+    Params.of(p).put(name, v == null ? null : v.clone());
+  }
+
+  public static long putList(final long p, final String name) {
+    return Params.of(p).putChild(name, true);
+  }
+
+  public static long putMap(final long p, final String name) {
+    return Params.of(p).putChild(name, false);
+  }
+
   public static void attachNative(final long v, final Runnable release) {
     value(v).attachNative(release);
   }
