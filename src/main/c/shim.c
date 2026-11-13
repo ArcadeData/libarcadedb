@@ -20,7 +20,7 @@ int graal_create_isolate(graal_create_isolate_params_t *params, graal_isolate_t 
 int graal_attach_thread(graal_isolate_t *isolate, graal_isolatethread_t **thread);
 graal_isolatethread_t *graal_get_current_thread(graal_isolate_t *isolate);
 int graal_detach_thread(graal_isolatethread_t *thread);
-int graal_tear_down_isolate(graal_isolatethread_t *thread);
+int graal_detach_all_threads_and_tear_down_isolate(graal_isolatethread_t *thread);
 
 /* ---- the raw entry points (RawEntryPoints.java): the IsolateThread first, otherwise the public signature ---- */
 typedef graal_isolatethread_t T;
@@ -169,7 +169,9 @@ void arcadedb_shutdown(void) {
   if (t == NULL && graal_attach_thread(isolate, &t) != 0)
     return;
   arcadedb__raw_shutdown(t);
-  graal_tear_down_isolate(t);
+  /* not graal_tear_down_isolate: that waits for every other attached thread to detach, and a host thread that never
+     called arcadedb_thread_release would hang the shutdown forever */
+  graal_detach_all_threads_and_tear_down_isolate(t);
 }
 
 void arcadedb_thread_release(void) {

@@ -4,12 +4,38 @@
 #define _DEFAULT_SOURCE
 #include "arcadedb.h"
 
+#include <pthread.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
 static int failures = 0;
+
+/* A worker that calls the library once and then stays alive and attached, never calling arcadedb_thread_release. */
+static pthread_mutex_t worker_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t worker_cond = PTHREAD_COND_INITIALIZER;
+static int worker_called = 0;
+
+static void *attached_worker(void *arg) {
+  (void) arg;
+  arcadedb_params_free(arcadedb_params_new());
+  pthread_mutex_lock(&worker_lock);
+  worker_called = 1;
+  pthread_cond_signal(&worker_cond);
+  pthread_mutex_unlock(&worker_lock);
+  for (;;)
+    pause();
+  return NULL;
+}
+
+static void shutdown_hung(int sig) {
+  (void) sig;
+  static const char msg[] = "FAIL arcadedb_shutdown hung with another thread still attached\n";
+  write(1, msg, sizeof msg - 1);
+  _exit(1);
+}
 
 #define CHECK(cond, what)                                    \
   do {                                                       \
@@ -58,6 +84,7 @@ static int check_ok(const arcadedb_status st, char **errp, const char *what) {
 }
 
 int main(void) {
+  setvbuf(stdout, NULL, _IOLBF, 0); /* keep every line when a hung shutdown ends the run with _exit */
   char *err = NULL;
   CHECK(arcadedb_abi_version() == 1, "abi version is 1");
 
@@ -104,6 +131,10 @@ int main(void) {
     CHECK(bytes != NULL && len == sizeof payload && memcmp(bytes, payload, sizeof payload) == 0, "s round-trips byte-exact with length 4");
     const char *again = arcadedb_value_string(v, &len);
     CHECK(again == bytes, "value_string copies once per value");
+    CHECK(arcadedb_value_bytes(v, &len) == NULL && len == 0, "value_bytes on a STRING is NULL after value_string");
+    size_t klen = 0;
+    const char *key = arcadedb_value_map_key(row, 0, &klen);
+    CHECK(key != NULL && klen == 1 && key[0] == 's', "map_key 0 of the row is \"s\"");
     int64_t i = 0;
     EXPECT_ERROR(arcadedb_value_int(v, &i, &err), "ARGUMENT", "value_int on a STRING fails");
     ok(arcadedb_result_next(r, &row, &err), "result_next at end");
@@ -111,6 +142,37 @@ int main(void) {
     CHECK(arcadedb_value_kind(v) == -1, "value handle invalid after result_next");
     arcadedb_result_close(r);
   }
+
+  /* a bare record row: RECORD kind and its type name */
+  if (ok(arcadedb_query(s, "sql", "SELECT FROM V", 0, &r, &err), "query SELECT FROM V")) {
+    arcadedb_value row = 0;
+    ok(arcadedb_result_next(r, &row, &err), "result_next record row");
+    CHECK(arcadedb_value_kind(row) == ARCADEDB_KIND_RECORD, "bare row is a RECORD");
+    const char *type = arcadedb_value_record_type(row);
+    CHECK(type != NULL && strcmp(type, "V") == 0, "record_type is \"V\"");
+    CHECK(arcadedb_value_record_kind(row) == ARCADEDB_RECORD_VERTEX, "record_kind is VERTEX");
+    arcadedb_result_close(r);
+  }
+
+  /* BYTES and STRING copies live in separate slots: a cached copy of one never answers the other accessor */
+  static const uint8_t blob[] = { 0x00, 0xFF, 0x10 };
+  p = arcadedb_params_new();
+  ok(arcadedb_params_put_bytes(p, "b", blob, sizeof blob, &err), "params_put_bytes");
+  if (ok(arcadedb_query(s, "sql", "SELECT :b AS b, 'abc' AS t", p, &r, &err), "query SELECT :b, 'abc'")) {
+    arcadedb_value row = 0;
+    ok(arcadedb_result_next(r, &row, &err), "result_next bytes row");
+    const arcadedb_value b = arcadedb_value_map_get(row, "b");
+    const arcadedb_value t = arcadedb_value_map_get(row, "t");
+    CHECK(arcadedb_value_kind(b) == ARCADEDB_KIND_BYTES, "b is BYTES");
+    size_t len = 0;
+    const uint8_t *got = arcadedb_value_bytes(b, &len);
+    CHECK(got != NULL && len == sizeof blob && memcmp(got, blob, sizeof blob) == 0, "bytes round-trip");
+    CHECK(arcadedb_value_string(b, &len) == NULL && len == 0, "value_string on BYTES is NULL after value_bytes");
+    CHECK(arcadedb_value_string(t, &len) != NULL && len == 3, "value_string on STRING t");
+    CHECK(arcadedb_value_bytes(t, &len) == NULL && len == 0, "value_bytes on STRING is NULL after value_string");
+    arcadedb_result_close(r);
+  }
+  arcadedb_params_free(p);
 
   r = 0;
   err = NULL;
@@ -131,7 +193,22 @@ int main(void) {
   arcadedb_thread_release();
   CHECK(arcadedb_abi_version() == 1, "a released thread re-attaches on its next call");
 
+  pthread_t worker;
+  if (pthread_create(&worker, NULL, attached_worker, NULL) != 0) {
+    perror("pthread_create");
+    return 2;
+  }
+  pthread_mutex_lock(&worker_lock);
+  while (!worker_called)
+    pthread_cond_wait(&worker_cond, &worker_lock);
+  pthread_mutex_unlock(&worker_lock);
+
+  /* the worker is still attached: shutdown must detach it, not wait for it */
+  signal(SIGALRM, shutdown_hung);
+  alarm(60);
   arcadedb_shutdown();
+  alarm(0);
+  printf("ok   shutdown returned with another thread still attached\n");
   arcadedb_shutdown();
   printf("ok   shutdown twice\n");
 

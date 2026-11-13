@@ -10,7 +10,7 @@ LIBDIR=$(cd "${1:-$ROOT/target/lib}" 2> /dev/null && pwd) || {
 }
 OUT=$ROOT/target/c-smoke
 mkdir -p "$OUT"
-cc -std=c11 -Wall -Werror -I"$ROOT/include" "$ROOT/tests/c/smoke.c" -L"$LIBDIR" -larcadedb -o "$OUT/smoke"
+cc -std=c11 -Wall -Werror -I"$ROOT/include" "$ROOT/tests/c/smoke.c" -L"$LIBDIR" -larcadedb -pthread -o "$OUT/smoke"
 case "$(uname -s)" in
   Darwin) export DYLD_LIBRARY_PATH="$LIBDIR${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}" ;;
   *) export LD_LIBRARY_PATH="$LIBDIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ;;

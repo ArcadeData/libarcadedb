@@ -48,7 +48,8 @@
  *   arcadedb_shutdown() closes every open database cleanly (rolling back open transactions) and tears down the
  *   runtime. The library does not run any shutdown hook when the host process exits, so a host that skips
  *   arcadedb_shutdown() leaves its open databases to WAL recovery on the next open. Call it once, last, after
- *   every other thread has stopped calling the library (and, ideally, has called arcadedb_thread_release()).
+ *   every other thread has stopped calling the library; it must not run concurrently with another call. Threads
+ *   that are still attached (they never called arcadedb_thread_release()) do not block it: it detaches them all.
  *   After it, every status call returns ARCADEDB_ERROR with category ARGUMENT and message
  *   "library is shut down", every accessor returns its failure sentinel, and the library cannot be restarted in
  *   the same process.
@@ -114,7 +115,7 @@ void arcadedb_free_string(char *s);
 void arcadedb_shutdown(void);
 
 /* Detaches the calling thread from the runtime (for hosts that create many short-lived threads). Optional:
- * a thread that never calls it stays attached until shutdown. Close the thread's sessions first: the thread
+ * a thread that never calls it stays attached until arcadedb_shutdown(), which detaches it. Close the thread's sessions first: the thread
  * attaches again on its next call as a new runtime thread, and a session opened before the release then fails
  * with ARGUMENT (wrong thread). */
 void arcadedb_thread_release(void);

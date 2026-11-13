@@ -3,6 +3,7 @@ package com.arcadedb.nativelib.entry;
 import com.arcadedb.nativelib.ArgumentException;
 import com.arcadedb.nativelib.ErrorInfo;
 import com.arcadedb.nativelib.NativeLibApi;
+import com.arcadedb.nativelib.ValueKind;
 
 import org.graalvm.nativeimage.UnmanagedMemory;
 import org.graalvm.nativeimage.c.type.CCharPointer;
@@ -18,6 +19,7 @@ import java.nio.ByteOrder;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
@@ -27,10 +29,11 @@ import java.util.function.Supplier;
  * so the shim's {@code arcadedb_free_string} is plain {@code free()}.
  */
 final class CStrings {
-  /** Copy slots of a value: its string/bytes form, its record type, its zone; a map key uses its index (0 and up). */
+  /** Copy slots of a value: its string form, its bytes, its record type, its zone; a map key uses its index (0 and up). */
   static final int SLOT_TEXT        = -1;
-  static final int SLOT_RECORD_TYPE = -2;
-  static final int SLOT_ZONE        = -3;
+  static final int SLOT_BYTES       = -2;
+  static final int SLOT_RECORD_TYPE = -3;
+  static final int SLOT_ZONE        = -4;
 
   private static final String FALLBACK_ERROR = "{\"category\":\"INTERNAL\",\"retryable\":false,\"exception\":\"\",\"message\":\"error detail unavailable\"}";
 
@@ -105,9 +108,18 @@ final class CStrings {
 
   /**
    * The row-owned native copy of a value's bytes for {@code slot}, made once per value and freed when the row is released.
+   * The handle and its kind are validated on every call, cached or not: the kind must be one of {@code kinds}.
    * Writes the length to {@code len} when it is not NULL. A null {@code source} result is returned as NULL.
    */
-  static CCharPointer rowOwned(final long value, final int slot, final Supplier<byte[]> source, final CLongPointer len) {
+  static CCharPointer rowOwned(final long value, final int slot, final Set<ValueKind> kinds, final Supplier<byte[]> source,
+      final CLongPointer len) {
+    final int code = NativeLibApi.valueKind(value);
+    boolean allowed = false;
+    for (final ValueKind k : kinds)
+      if (k.code() == code)
+        allowed = true;
+    if (!allowed)
+      throw new ArgumentException("value kind " + code + " is not one of " + kinds);
     final CopyKey key = new CopyKey(value, slot);
     long[] copy = COPIES.get(key);
     if (copy == null) {

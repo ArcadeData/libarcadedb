@@ -5,6 +5,7 @@ import com.arcadedb.nativelib.ArgumentException;
 import com.arcadedb.nativelib.DateTimeParts;
 import com.arcadedb.nativelib.NativeLibApi;
 import com.arcadedb.nativelib.TimeParts;
+import com.arcadedb.nativelib.ValueKind;
 
 import org.graalvm.nativeimage.IsolateThread;
 import org.graalvm.nativeimage.c.function.CEntryPoint;
@@ -19,6 +20,8 @@ import org.graalvm.word.UnsignedWord;
 import org.graalvm.word.WordFactory;
 
 import java.nio.charset.StandardCharsets;
+import java.util.EnumSet;
+import java.util.Set;
 
 /**
  * The {@code arcadedb__raw_*} entry points behind the public C API: C type conversion only, every behavior lives in
@@ -29,6 +32,13 @@ import java.nio.charset.StandardCharsets;
 final class RawEntryPoints {
   private static final int OK    = 0;
   private static final int ERROR = 1;
+
+  /** Kinds each row-owned copy may be read from; checked on every call, also when the copy is cached. */
+  private static final Set<ValueKind> TEXT_KINDS    = EnumSet.of(ValueKind.STRING, ValueKind.DECIMAL, ValueKind.OTHER);
+  private static final Set<ValueKind> BYTES_KIND    = EnumSet.of(ValueKind.BYTES);
+  private static final Set<ValueKind> DATETIME_KIND = EnumSet.of(ValueKind.DATETIME);
+  private static final Set<ValueKind> RECORD_KIND   = EnumSet.of(ValueKind.RECORD);
+  private static final Set<ValueKind> MAP_KIND      = EnumSet.of(ValueKind.MAP);
 
   private RawEntryPoints() {
   }
@@ -249,7 +259,7 @@ final class RawEntryPoints {
   @CEntryPoint(name = "arcadedb__raw_value_string")
   static CCharPointer valueString(final IsolateThread thread, final long v, final CLongPointer len) {
     try {
-      return CStrings.rowOwned(v, CStrings.SLOT_TEXT, () -> NativeLibApi.valueUtf8(v), len);
+      return CStrings.rowOwned(v, CStrings.SLOT_TEXT, TEXT_KINDS, () -> NativeLibApi.valueUtf8(v), len);
     } catch (final Throwable t) {
       CStrings.writeLength(len, 0);
       return WordFactory.nullPointer();
@@ -259,7 +269,7 @@ final class RawEntryPoints {
   @CEntryPoint(name = "arcadedb__raw_value_bytes")
   static CCharPointer valueBytes(final IsolateThread thread, final long v, final CLongPointer len) {
     try {
-      return CStrings.rowOwned(v, CStrings.SLOT_TEXT, () -> NativeLibApi.valueBytes(v), len);
+      return CStrings.rowOwned(v, CStrings.SLOT_BYTES, BYTES_KIND, () -> NativeLibApi.valueBytes(v), len);
     } catch (final Throwable t) {
       CStrings.writeLength(len, 0);
       return WordFactory.nullPointer();
@@ -307,7 +317,7 @@ final class RawEntryPoints {
   @CEntryPoint(name = "arcadedb__raw_value_zone")
   static CCharPointer valueZone(final IsolateThread thread, final long v) {
     try {
-      return CStrings.rowOwned(v, CStrings.SLOT_ZONE, () -> {
+      return CStrings.rowOwned(v, CStrings.SLOT_ZONE, DATETIME_KIND, () -> {
         final String zone = NativeLibApi.valueDateTime(v).zoneId();
         return zone == null ? null : zone.getBytes(StandardCharsets.UTF_8);
       }, WordFactory.nullPointer());
@@ -365,7 +375,7 @@ final class RawEntryPoints {
   @CEntryPoint(name = "arcadedb__raw_value_record_type")
   static CCharPointer valueRecordType(final IsolateThread thread, final long v) {
     try {
-      return CStrings.rowOwned(v, CStrings.SLOT_RECORD_TYPE, () -> NativeLibApi.recordType(v).getBytes(StandardCharsets.UTF_8),
+      return CStrings.rowOwned(v, CStrings.SLOT_RECORD_TYPE, RECORD_KIND, () -> NativeLibApi.recordType(v).getBytes(StandardCharsets.UTF_8),
           WordFactory.nullPointer());
     } catch (final Throwable t) {
       return WordFactory.nullPointer();
@@ -445,7 +455,7 @@ final class RawEntryPoints {
   static CCharPointer valueMapKey(final IsolateThread thread, final long v, final UnsignedWord i, final CLongPointer len) {
     try {
       final int index = index(i);
-      return CStrings.rowOwned(v, index, () -> NativeLibApi.mapKey(v, index), len);
+      return CStrings.rowOwned(v, index, MAP_KIND, () -> NativeLibApi.mapKey(v, index), len);
     } catch (final Throwable t) {
       CStrings.writeLength(len, 0);
       return WordFactory.nullPointer();
