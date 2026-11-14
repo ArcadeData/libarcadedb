@@ -181,6 +181,67 @@ class StatementTest {
   }
 
   @Test
+  void lazyCursorDoesNotRunInsideForeignTransaction(@TempDir final Path dir) {
+    final long db = openDb(dir);
+    final long a = NativeLibApi.openSession(db);
+    final long b = NativeLibApi.openSession(db);
+    run(a, "sql", "CREATE DOCUMENT TYPE Doc");
+    run(a, "sql", "INSERT INTO Doc SET id = 1");
+    final long c = NativeLibApi.query(a, "sql", "SELECT FROM Doc", 0);
+    NativeLibApi.begin(b);
+    run(b, "sql", "INSERT INTO Doc SET id = 2");
+    assertThatThrownBy(() -> NativeLibApi.next(c)).isInstanceOf(ArgumentException.class)
+        .hasMessageContaining("another session of this database holds a transaction");
+    NativeLibApi.rollback(b);
+    assertThat(NativeLibApi.next(c)).isNotZero();
+    assertThat(NativeLibApi.next(c)).isZero();
+  }
+
+  @Test
+  void valuesAndResultCloseFromAnotherThreadAreRejected(@TempDir final Path dir) throws InterruptedException {
+    final long s = personSession(dir);
+    final long c = NativeLibApi.query(s, "sql", "SELECT name FROM Person", 0);
+    final long row = NativeLibApi.next(c);
+    final long name = NativeLibApi.mapGet(row, "name");
+    final List<Runnable> calls = List.of(//
+        () -> NativeLibApi.valueKind(row),//
+        () -> NativeLibApi.mapLen(row),//
+        () -> NativeLibApi.mapKey(row, 0),//
+        () -> NativeLibApi.mapValue(row, 0),//
+        () -> NativeLibApi.mapGet(row, "name"),//
+        () -> NativeLibApi.valueUtf8(name),//
+        () -> NativeLibApi.valueInt(name),//
+        () -> NativeLibApi.attachNative(name, () -> {
+        }),//
+        () -> NativeLibApi.closeCursor(c));
+    final List<Throwable> errors = new ArrayList<>();
+    final Thread t = new Thread(() -> {
+      for (final Runnable call : calls)
+        errors.add(catchThrowable(call));
+    });
+    t.start();
+    t.join();
+    assertThat(errors).hasSize(calls.size());
+    for (final Throwable e : errors)
+      assertThat(e).isInstanceOf(ArgumentException.class).hasMessageContaining("thread other than the one that opened");
+    // the owner thread still reads the row and closes the result
+    assertThat(NativeLibApi.valueUtf8(name)).isEqualTo("Ann".getBytes(StandardCharsets.UTF_8));
+    NativeLibApi.closeCursor(c);
+    assertThatThrownBy(() -> NativeLibApi.valueKind(row)).isInstanceOf(ArgumentException.class);
+  }
+
+  @Test
+  void nullLanguageOrTextIsAnArgumentError(@TempDir final Path dir) {
+    final long s = NativeLibApi.openSession(openDb(dir));
+    assertThatThrownBy(() -> NativeLibApi.query(s, null, "SELECT 1", 0)).isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.query(s, "sql", null, 0)).isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.command(s, null, "SELECT 1", 0)).isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.command(s, "sql", null, 0)).isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.openDatabase(null, NativeLibApi.OPEN_CREATE)).isInstanceOf(ArgumentException.class);
+    assertThat(category(catchThrowable(() -> NativeLibApi.query(s, "sql", null, 0)))).isEqualTo("ARGUMENT");
+  }
+
+  @Test
   void parseErrorIsClassified(@TempDir final Path dir) {
     final long s = NativeLibApi.openSession(openDb(dir));
     final Throwable t = catchThrowable(() -> NativeLibApi.query(s, "sql", "SELEC x", 0));

@@ -88,6 +88,7 @@ public final class NativeLibApi {
 
   public static long query(final long session, final String language, final String text, final long params) {
     final Session s = Handles.get(session, Session.class);
+    checkStatement(language, text);
     s.checkUsable();
     s.checkNoForeignTransaction();
     final ResultSet rs = s.database().query(language, text, args(params));
@@ -96,6 +97,7 @@ public final class NativeLibApi {
 
   public static long command(final long session, final String language, final String text, final long params) {
     final Session s = Handles.get(session, Session.class);
+    checkStatement(language, text);
     s.checkUsable();
     s.checkNoForeignTransaction();
     final Map<String, Object> args = args(params);
@@ -122,11 +124,19 @@ public final class NativeLibApi {
     return register(s, new Cursor(s, rows));
   }
 
+  private static void checkStatement(final String language, final String text) {
+    if (language == null)
+      throw new ArgumentException("language is null");
+    if (text == null)
+      throw new ArgumentException("statement text is null");
+  }
+
   public static long next(final long cursor) {
     return Handles.get(cursor, Cursor.class).next();
   }
 
   public static void closeCursor(final long cursor) {
+    Handles.get(cursor, Cursor.class).checkCloseThread();
     Handles.remove(cursor, Cursor.class).close();
   }
 

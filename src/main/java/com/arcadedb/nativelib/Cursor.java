@@ -39,6 +39,7 @@ final class Cursor {
     if (closed)
       throw new ArgumentException("cursor is closed");
     session.checkUsable();
+    session.checkNoForeignTransaction();
     if (session.epoch() != epoch)
       throw new ArgumentException("result outlived its transaction");
     releaseCurrent();
@@ -52,6 +53,11 @@ final class Cursor {
     final RowScope scope = new RowScope();
     current = scope;
     return scope.mint(row);
+  }
+
+  /** Fails unless the caller is the session's thread; a cursor of a closed session or database may be closed anywhere. */
+  void checkCloseThread() {
+    session.checkOwnerThread();
   }
 
   /** Releases the current row, closes the engine result set and untracks the cursor. Idempotent. */

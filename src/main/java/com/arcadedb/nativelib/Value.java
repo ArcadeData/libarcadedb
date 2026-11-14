@@ -24,7 +24,7 @@ import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** A value bound to the row scope that minted it; every access checks the scope is still alive. */
+/** A value bound to the row scope that minted it; every access checks the scope is still alive and the caller is its thread. */
 final class Value {
   private final Object      raw;
   private final RowScope    scope;
@@ -52,6 +52,7 @@ final class Value {
   private void check() {
     if (!scope.isAlive())
       throw new ArgumentException("value handle outlived its row");
+    scope.checkThread();
   }
 
   private Object expect(final ValueKind expected) {

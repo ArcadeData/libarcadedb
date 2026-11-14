@@ -125,6 +125,29 @@ class SessionTest {
   }
 
   @Test
+  void closeSessionRollsBackEvenWhenACursorFailsToClose(@TempDir final Path dir) {
+    final long db = NativeLibApi.openDatabase(TempDirs.newDbPath(dir), NativeLibApi.OPEN_CREATE);
+    final long sh = NativeLibApi.openSession(db);
+    final Session s = session(sh);
+    s.database().getSchema().createDocumentType("T");
+    NativeLibApi.begin(sh);
+    s.database().newDocument("T").set("name", "x").save();
+    final long c = NativeLibApi.query(sh, "sql", "SELECT FROM T", 0);
+    final long row = NativeLibApi.next(c);
+    NativeLibApi.attachNative(row, () -> {
+      throw new IllegalStateException("release hook failed");
+    });
+    assertThatThrownBy(() -> NativeLibApi.closeSession(sh)).isInstanceOf(IllegalStateException.class)
+        .hasMessage("release hook failed");
+    assertThat(s.database().isTransactionActive()).isFalse();
+
+    final long oh = NativeLibApi.openSession(db);
+    NativeLibApi.begin(oh);
+    assertThat(session(oh).database().countType("T", true)).isZero();
+    NativeLibApi.rollback(oh);
+  }
+
+  @Test
   void shutdownClosesEverything(@TempDir final Path dir) {
     final String p1 = dir.resolve("one").toString();
     final String p2 = dir.resolve("two").toString();

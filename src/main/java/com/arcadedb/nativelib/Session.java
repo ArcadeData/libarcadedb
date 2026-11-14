@@ -80,6 +80,12 @@ final class Session {
       throw new ArgumentException("session used from a thread other than the one that opened it");
   }
 
+  /** The thread check of {@link #checkUsable()}, skipped once the session or its database is closed. */
+  void checkOwnerThread() {
+    if (!closed && !owner.isClosed() && Thread.currentThread() != thread)
+      throw new ArgumentException("session used from a thread other than the one that opened it");
+  }
+
   boolean inTransaction() {
     return inTransaction;
   }
@@ -131,9 +137,13 @@ final class Session {
   void close() {
     checkUsable();
     try {
-      closeCursors();
-      if (inTransaction)
-        owner.database().rollback();
+      try {
+        closeCursors();
+      } finally {
+        // even when a cursor fails to close: a skipped rollback would leave the engine transaction on this thread
+        if (inTransaction)
+          owner.database().rollback();
+      }
     } finally {
       endTransaction();
       closed = true;

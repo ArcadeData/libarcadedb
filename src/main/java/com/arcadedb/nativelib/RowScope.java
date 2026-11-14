@@ -10,6 +10,8 @@ final class RowScope {
   private int              count;
   private List<Runnable>   hooks;
   private volatile boolean alive   = true;
+  // a row is minted by Cursor.next, which runs only on the session's own thread
+  private final Thread     owner   = Thread.currentThread();
 
   long mint(final Object raw) {
     final Value value = new Value(raw, this);
@@ -36,6 +38,11 @@ final class RowScope {
 
   boolean isAlive() {
     return alive;
+  }
+
+  void checkThread() {
+    if (Thread.currentThread() != owner)
+      throw new ArgumentException("value used from a thread other than the one that opened its session");
   }
 
   void release() {
