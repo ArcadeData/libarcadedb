@@ -83,6 +83,56 @@ static int check_ok(const arcadedb_status st, char **errp, const char *what) {
   return 1;
 }
 
+/* Runs a SQL command and closes its result; returns 1 on success. */
+static int run_sql(const arcadedb_session s, const char *text, const arcadedb_params p) {
+  char *err = NULL;
+  arcadedb_result r = 0;
+  if (!ok(arcadedb_command(s, "sql", text, p, &r, &err), text))
+    return 0;
+  arcadedb_result_close(r);
+  return 1;
+}
+
+/* Reads `column` of the first row of a SQL query as a NUL-terminated copy in buf; returns the row count. */
+static int first_string(const arcadedb_session s, const char *text, const arcadedb_params p, const char *column, char *buf,
+                        const size_t cap) {
+  char *err = NULL;
+  arcadedb_result r = 0;
+  buf[0] = 0;
+  if (!ok(arcadedb_query(s, "sql", text, p, &r, &err), text))
+    return -1;
+  int rows = 0;
+  arcadedb_value row = 0;
+  while (arcadedb_result_next(r, &row, &err) == ARCADEDB_OK && row != 0) {
+    if (rows++ == 0) {
+      size_t len = 0;
+      const char *v = arcadedb_value_string(arcadedb_value_map_get(row, column), &len);
+      if (v != NULL && len < cap) {
+        memcpy(buf, v, len);
+        buf[len] = 0;
+      }
+    }
+  }
+  arcadedb_free_string(err);
+  arcadedb_result_close(r);
+  return rows;
+}
+
+/* A thread that is not the session's: reads a row value and tries to close the result. */
+struct foreign_call {
+  arcadedb_value  row;
+  arcadedb_result result;
+  int             kind;
+};
+
+static void *foreign_reader(void *arg) {
+  struct foreign_call *f = arg;
+  f->kind = arcadedb_value_kind(f->row);
+  arcadedb_result_close(f->result);
+  arcadedb_thread_release();
+  return NULL;
+}
+
 int main(void) {
   setvbuf(stdout, NULL, _IOLBF, 0); /* keep every line when a hung shutdown ends the run with _exit */
   char *err = NULL;
@@ -178,6 +228,91 @@ int main(void) {
   err = NULL;
   EXPECT_ERROR(arcadedb_query(s, "sql", "SELEC", 0, &r, &err), "PARSING", "query SELEC fails");
   CHECK(r == 0, "no result created on failure");
+
+  /* failures zero the out-parameters instead of leaving the caller's previous value there */
+  r = 12345;
+  EXPECT_ERROR(arcadedb_query(s, "sql", NULL, 0, &r, &err), "ARGUMENT", "query with NULL text fails with ARGUMENT");
+  CHECK(r == 0, "query failure zeroes *out");
+  r = 12345;
+  EXPECT_ERROR(arcadedb_command(s, NULL, "SELECT 1", 0, &r, &err), "ARGUMENT", "command with NULL language fails with ARGUMENT");
+  CHECK(r == 0, "command failure zeroes *out");
+  arcadedb_value stale = 12345;
+  EXPECT_ERROR(arcadedb_result_next(0, &stale, &err), "ARGUMENT", "result_next on handle 0 fails");
+  CHECK(stale == 0, "result_next failure zeroes *row");
+  char missing[600];
+  snprintf(missing, sizeof missing, "%s/missing", dir);
+  arcadedb_database nodb = 12345;
+  EXPECT_ERROR(arcadedb_database_open(missing, 0, &nodb, &err), "ARGUMENT", "database_open of a missing path fails");
+  CHECK(nodb == 0, "database_open failure zeroes *out");
+  int64_t stale_int = 12345;
+  EXPECT_ERROR(arcadedb_value_int(0, &stale_int, &err), "ARGUMENT", "value_int on handle 0 fails");
+  CHECK(stale_int == 0, "value_int failure zeroes *out");
+
+  /* a NULL string with length 0 is stored as null, not "" */
+  p = arcadedb_params_new();
+  ok(arcadedb_params_put_string(p, "n", NULL, 0, &err), "params_put_string NULL, 0");
+  if (ok(arcadedb_query(s, "sql", "SELECT :n AS n", p, &r, &err), "query SELECT :n")) {
+    arcadedb_value row = 0;
+    ok(arcadedb_result_next(r, &row, &err), "result_next null-string row");
+    CHECK(arcadedb_value_kind(arcadedb_value_map_get(row, "n")) == ARCADEDB_KIND_NULL, "a NULL string param reads back as NULL");
+    arcadedb_result_close(r);
+  }
+  arcadedb_params_free(p);
+
+  /* a row's values and its result are bound to the session's thread */
+  if (ok(arcadedb_query(s, "sql", "SELECT 1 AS one, 2 AS two", 0, &r, &err), "query for the foreign-thread check")) {
+    arcadedb_value row = 0;
+    ok(arcadedb_result_next(r, &row, &err), "result_next for the foreign-thread check");
+    struct foreign_call f = { row, r, 99 };
+    pthread_t foreign;
+    if (pthread_create(&foreign, NULL, foreign_reader, &f) != 0) {
+      perror("pthread_create");
+      return 2;
+    }
+    pthread_join(foreign, NULL);
+    CHECK(f.kind == -1, "value_kind from another thread fails");
+    CHECK(arcadedb_value_kind(row) == ARCADEDB_KIND_MAP, "row still valid after result_close from another thread");
+    ok(arcadedb_result_next(r, &row, &err), "result still open after result_close from another thread");
+    CHECK(row == 0, "end of the foreign-thread result");
+    arcadedb_result_close(r);
+  }
+
+  /* full-text index (Lucene) */
+  char text[64];
+  if (run_sql(s, "CREATE DOCUMENT TYPE Article", 0) && run_sql(s, "CREATE PROPERTY Article.title STRING", 0) &&
+      run_sql(s, "CREATE PROPERTY Article.content STRING", 0) && run_sql(s, "CREATE INDEX ON Article (content) FULL_TEXT", 0) &&
+      run_sql(s, "INSERT INTO Article SET title = 'one', content = 'Java is a programming language'", 0) &&
+      run_sql(s, "INSERT INTO Article SET title = 'two', content = 'ArcadeDB is a multi-model database'", 0) &&
+      run_sql(s, "INSERT INTO Article SET title = 'three', content = 'Java database drivers'", 0)) {
+    p = arcadedb_params_new();
+    ok(arcadedb_params_put_string(p, "q", "+java +database", 15, &err), "params_put_string full-text query");
+    const int rows = first_string(s, "SELECT title FROM Article WHERE SEARCH_INDEX('Article[content]', :q) = true", p, "title",
+                                  text, sizeof text);
+    CHECK(rows == 1 && strcmp(text, "three") == 0, "full-text SEARCH_INDEX finds the one matching article");
+    arcadedb_params_free(p);
+  }
+
+  /* vector index (jvector) */
+  if (run_sql(s, "CREATE DOCUMENT TYPE Doc", 0) && run_sql(s, "CREATE PROPERTY Doc.name STRING", 0) &&
+      run_sql(s, "CREATE PROPERTY Doc.embedding ARRAY_OF_FLOATS", 0) &&
+      run_sql(s, "CREATE INDEX ON Doc (embedding) LSM_VECTOR METADATA {dimensions: 3, similarity: 'COSINE'}", 0)) {
+    static const char *names[] = { "x", "y", "z" };
+    static const float vectors[3][3] = { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } };
+    for (int i = 0; i < 3; i++) {
+      p = arcadedb_params_new();
+      ok(arcadedb_params_put_string(p, "n", names[i], 1, &err), "params_put_string name");
+      ok(arcadedb_params_put_vector(p, "e", vectors[i], 3, &err), "params_put_vector embedding");
+      run_sql(s, "INSERT INTO Doc SET name = :n, embedding = :e", p);
+      arcadedb_params_free(p);
+    }
+    static const float q[] = { 0.1f, 0.9f, 0.0f };
+    p = arcadedb_params_new();
+    ok(arcadedb_params_put_vector(p, "q", q, 3, &err), "params_put_vector query");
+    const int rows = first_string(s, "SELECT name, distance FROM (SELECT expand(vectorNeighbors('Doc[embedding]', :q, 2)))", p,
+                                  "name", text, sizeof text);
+    CHECK(rows == 2 && strcmp(text, "y") == 0, "vectorNeighbors returns 2 rows, nearest first");
+    arcadedb_params_free(p);
+  }
 
   err = NULL;
   EXPECT_ERROR(arcadedb_begin(0, &err), "ARGUMENT", "begin on handle 0 fails");
