@@ -34,7 +34,24 @@ PLIST
         echo "the demo failed before the leak scan" >&2
         exit 1
       }
-      MallocStackLogging=1 leaks --atExit -- "$OUT/demo" 2>&1 | tee "$OUT/leaks.out"
+      # Into a file, not a pipe, and bounded: on a GitHub macOS runner leaks wrote its whole report and the demo it had
+      # scanned then stayed alive, holding the pipe to tee open until the job timed out.
+      MallocStackLogging=1 leaks --atExit -- "$OUT/demo" > "$OUT/leaks.out" 2>&1 &
+      LEAKS_PID=$!
+      for _ in $(seq 1 300); do
+        kill -0 "$LEAKS_PID" 2> /dev/null || break
+        sleep 1
+      done
+      if kill -0 "$LEAKS_PID" 2> /dev/null; then
+        kill "$LEAKS_PID" 2> /dev/null || true
+        pkill -f "$OUT/demo" || true
+        cat "$OUT/leaks.out"
+        echo "leaks did not finish within 300 seconds" >&2
+        exit 1
+      fi
+      wait "$LEAKS_PID" || true # its status is read from the report below, which also covers a leak
+      pkill -f "$OUT/demo" || true
+      cat "$OUT/leaks.out"
       if grep -q "not debuggable" "$OUT/leaks.out"; then
         echo "leaks could not scan the whole process (not debuggable)" >&2
         exit 1
