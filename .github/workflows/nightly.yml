@@ -6,6 +6,9 @@ on:
     - cron: "17 2 * * *"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   native:
     name: ${{ matrix.os }} / engine ${{ matrix.engine }}
