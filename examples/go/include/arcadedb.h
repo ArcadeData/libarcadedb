@@ -11,6 +11,8 @@
  *     {"category": <string>, "retryable": <bool>, "exception": <string>, "message": <string>}
  *   that the caller frees with arcadedb_free_string(). On ARCADEDB_OK it is set to NULL. Passing NULL as
  *   error_json opts out of the detail; the status is still returned.
+ *   On ARCADEDB_ERROR every non-NULL out-parameter of the call (a handle, a row, an accessor's outputs) is set to 0,
+ *   never left holding the caller's previous value.
  *   - category is the engine's classification (RETRY, DUPLICATED_KEY, PARSING, TIMEOUT, SCHEMA, VALIDATION,
  *     NOT_FOUND, ...), ARGUMENT for a failure the engine never saw (a NULL, closed or forged handle, invalid
  *     UTF-8, a wrong value kind, a call from the wrong thread, any call after arcadedb_shutdown()), and INTERNAL
@@ -36,11 +38,12 @@
  *
  * THREADING
  *   An arcadedb_database may be shared across threads. An arcadedb_session, its results and their values are
- *   used only from the OS thread that opened the session (enforced: a call from another thread fails with
- *   ARGUMENT and never runs outside the session's transaction). Distinct sessions may run on distinct threads
- *   concurrently. A params builder is single-threaded. Two sessions of the same database on the same thread do
- *   not share a transaction: while one holds an explicit transaction, begin/query/command on the other fail with
- *   ARGUMENT. Go callers pin the goroutine with runtime.LockOSThread() for the life of a session.
+ *   used only from the OS thread that opened the session (enforced: a session call, arcadedb_result_next or a
+ *   value accessor from another thread fails with ARGUMENT or its sentinel, an arcadedb_result_close from another
+ *   thread is ignored and leaves the result open, and nothing runs outside the session's transaction). Distinct
+ *   sessions may run on distinct threads concurrently. A params builder is single-threaded. Two sessions of the
+ *   same database on the same thread do not share a transaction: while one holds an explicit transaction,
+ *   begin/query/command/arcadedb_result_next on the other fail with ARGUMENT. Go callers pin the goroutine with runtime.LockOSThread() for the life of a session.
  *   Any thread may call the library; it is attached to the runtime on its first call and stays attached until
  *   it calls arcadedb_thread_release() or the library is shut down.
  *
@@ -128,7 +131,9 @@ void arcadedb_thread_release(void);
 arcadedb_status arcadedb_database_open(const char *path, int flags, arcadedb_database *out, char **error_json);
 
 /* Closes the database. Its sessions and results become invalid (later calls on them fail with ARGUMENT); open
- * transactions are discarded. May be called from any thread. */
+ * transactions are discarded. May be called from any thread, but not concurrently with a call in flight on one of
+ * the database's sessions, results or values: the caller orders it after those calls return. The rows of its
+ * results are released, so every string or byte pointer read from them dangles afterwards. */
 arcadedb_status arcadedb_database_close(arcadedb_database db, char **error_json);
 
 /* ---- Sessions and transactions ---- */
@@ -155,14 +160,18 @@ arcadedb_status arcadedb_query(arcadedb_session s, const char *language, const c
 
 /* Runs any statement. Outside an explicit transaction each call runs in its own implicit transaction,
  * committed when the call returns successfully and rolled back on failure (a multi-statement script is one
- * unit), for SQL and Cypher alike. */
+ * unit), for SQL and Cypher alike. Such an implicit-transaction result is materialized: every row is fetched
+ * before the commit, so the whole result is held in memory and an error while fetching fails this call. Inside an
+ * explicit transaction the result stays lazy, like a query's. */
 arcadedb_status arcadedb_command(arcadedb_session s, const char *language, const char *text, const arcadedb_params params,
                                  arcadedb_result *out, char **error_json);
 
 /* ---- Results ----
  * A result is bound to its session and to the transaction it was created in: arcadedb_result_next from another
  * thread, after that transaction's commit or rollback, or after the session or database is closed fails with
- * ARGUMENT. Rows are fetched lazily; an error while fetching is reported by arcadedb_result_next.
+ * ARGUMENT. Rows of a query, and of a command inside an explicit transaction, are fetched lazily; an error while
+ * fetching is reported by arcadedb_result_next. A command outside an explicit transaction is materialized (see
+ * arcadedb_command).
  *
  * A row is a value of kind ARCADEDB_KIND_MAP (a projection: one entry per column, in RETURN/SELECT order), or of
  * kind ARCADEDB_KIND_RECORD when the row is a bare document, vertex or edge. Note: a Cypher RETURN of a single
@@ -173,7 +182,8 @@ arcadedb_status arcadedb_command(arcadedb_session s, const char *language, const
 /* Sets *row to the next row, or to 0 at the end. Releases the previous row first (see VALUES). */
 arcadedb_status arcadedb_result_next(arcadedb_result r, arcadedb_value *row, char **error_json);
 
-/* Closes the result and releases its current row. Accepts 0 and an already closed result. */
+/* Closes the result and releases its current row. Accepts 0 and an already closed result. A call from a thread
+ * other than the session's is ignored (the result stays open), unless the session or database is already closed. */
 void arcadedb_result_close(arcadedb_result r);
 
 /* ---- Values ----
@@ -181,8 +191,9 @@ void arcadedb_result_close(arcadedb_result r);
  * valid until the next arcadedb_result_next or arcadedb_result_close on that result, whichever comes first; after
  * that the handle fails with ARGUMENT. Child values (list items, map values, record properties) belong to the same
  * row. There is no per-value free.
- * A typed accessor called on the wrong kind fails (ARGUMENT for status calls, the sentinel otherwise) and writes
- * nothing. Status accessors skip out-pointers that are NULL. */
+ * A typed accessor called on the wrong kind, from another thread or on an invalid handle fails (ARGUMENT for status
+ * calls, the sentinel otherwise); a failed status accessor sets its non-NULL out-pointers to 0. Status accessors skip
+ * out-pointers that are NULL. */
 
 /* The ARCADEDB_KIND_* of the value, or -1 for an invalid handle. */
 int arcadedb_value_kind(arcadedb_value v);
@@ -266,7 +277,7 @@ arcadedb_status arcadedb_params_put_float(arcadedb_params p, const char *name, d
 /* Exact decimal text (e.g. "12.50"), NUL-terminated. */
 arcadedb_status arcadedb_params_put_decimal(arcadedb_params p, const char *name, const char *text, char **error_json);
 
-/* UTF-8 text of len bytes; it may contain NUL bytes. */
+/* UTF-8 text of len bytes; it may contain NUL bytes. A NULL value (len must then be 0) stores null, not "". */
 arcadedb_status arcadedb_params_put_string(arcadedb_params p, const char *name, const char *value, size_t len, char **error_json);
 arcadedb_status arcadedb_params_put_bytes(arcadedb_params p, const char *name, const uint8_t *value, size_t len, char **error_json);
 

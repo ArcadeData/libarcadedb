@@ -138,6 +138,14 @@ static arcadedb_status unavailable(char **error_json) {
     return (arcadedb_status) arcadedb__raw_##name(t_, __VA_ARGS__); \
   } while (0)
 
+/* Zeroes an out-parameter before the call, so a failure (including no isolate) never leaves the caller's previous
+   value in it: a stale handle there could name another live object. */
+#define ZERO(p)  \
+  do {           \
+    if ((p) != NULL) \
+      *(p) = 0;  \
+  } while (0)
+
 /* A value call: returns `failed` when there is no isolate thread. */
 #define VALUE_CALL(failed, name, ...)       \
   do {                                      \
@@ -190,6 +198,7 @@ void arcadedb_thread_release(void) {
 /* ---- databases, sessions, statements, results ---- */
 
 arcadedb_status arcadedb_database_open(const char *path, int flags, arcadedb_database *out, char **error_json) {
+  ZERO(out);
   STATUS_CALL(database_open, path, flags, out, error_json);
 }
 
@@ -198,6 +207,7 @@ arcadedb_status arcadedb_database_close(arcadedb_database db, char **error_json)
 }
 
 arcadedb_status arcadedb_session_open(arcadedb_database db, arcadedb_session *out, char **error_json) {
+  ZERO(out);
   STATUS_CALL(session_open, db, out, error_json);
 }
 
@@ -219,15 +229,18 @@ arcadedb_status arcadedb_rollback(arcadedb_session s, char **error_json) {
 
 arcadedb_status arcadedb_query(arcadedb_session s, const char *language, const char *text, const arcadedb_params params,
                                arcadedb_result *out, char **error_json) {
+  ZERO(out);
   STATUS_CALL(query, s, language, text, params, out, error_json);
 }
 
 arcadedb_status arcadedb_command(arcadedb_session s, const char *language, const char *text, const arcadedb_params params,
                                  arcadedb_result *out, char **error_json) {
+  ZERO(out);
   STATUS_CALL(command, s, language, text, params, out, error_json);
 }
 
 arcadedb_status arcadedb_result_next(arcadedb_result r, arcadedb_value *row, char **error_json) {
+  ZERO(row);
   STATUS_CALL(result_next, r, row, error_json);
 }
 
@@ -244,14 +257,17 @@ int arcadedb_value_kind(arcadedb_value v) {
 }
 
 arcadedb_status arcadedb_value_bool(arcadedb_value v, uint8_t *out, char **error_json) {
+  ZERO(out);
   STATUS_CALL(value_bool, v, out, error_json);
 }
 
 arcadedb_status arcadedb_value_int(arcadedb_value v, int64_t *out, char **error_json) {
+  ZERO(out);
   STATUS_CALL(value_int, v, out, error_json);
 }
 
 arcadedb_status arcadedb_value_float(arcadedb_value v, double *out, char **error_json) {
+  ZERO(out);
   STATUS_CALL(value_float, v, out, error_json);
 }
 
@@ -268,11 +284,18 @@ const uint8_t *arcadedb_value_bytes(arcadedb_value v, size_t *len) {
 }
 
 arcadedb_status arcadedb_value_date(arcadedb_value v, int32_t *year, int32_t *month, int32_t *day, char **error_json) {
+  ZERO(year);
+  ZERO(month);
+  ZERO(day);
   STATUS_CALL(value_date, v, year, month, day, error_json);
 }
 
 arcadedb_status arcadedb_value_datetime(arcadedb_value v, int64_t *epoch_seconds, int32_t *nanos, int32_t *offset_seconds,
                                         uint8_t *has_offset, char **error_json) {
+  ZERO(epoch_seconds);
+  ZERO(nanos);
+  ZERO(offset_seconds);
+  ZERO(has_offset);
   STATUS_CALL(value_datetime, v, epoch_seconds, nanos, offset_seconds, has_offset, error_json);
 }
 
@@ -282,14 +305,21 @@ const char *arcadedb_value_zone(arcadedb_value v) {
 
 arcadedb_status arcadedb_value_time(arcadedb_value v, int64_t *nanos_of_day, int32_t *offset_seconds, uint8_t *has_offset,
                                     char **error_json) {
+  ZERO(nanos_of_day);
+  ZERO(offset_seconds);
+  ZERO(has_offset);
   STATUS_CALL(value_time, v, nanos_of_day, offset_seconds, has_offset, error_json);
 }
 
 arcadedb_status arcadedb_value_duration(arcadedb_value v, int64_t *seconds, int32_t *nanos, char **error_json) {
+  ZERO(seconds);
+  ZERO(nanos);
   STATUS_CALL(value_duration, v, seconds, nanos, error_json);
 }
 
 arcadedb_status arcadedb_value_rid(arcadedb_value v, int32_t *bucket, int64_t *position, char **error_json) {
+  ZERO(bucket);
+  ZERO(position);
   STATUS_CALL(value_rid, v, bucket, position, error_json);
 }
 
@@ -306,10 +336,14 @@ arcadedb_value arcadedb_value_record_properties(arcadedb_value v) {
 }
 
 arcadedb_status arcadedb_value_edge_out(arcadedb_value v, int32_t *bucket, int64_t *position, char **error_json) {
+  ZERO(bucket);
+  ZERO(position);
   STATUS_CALL(value_edge_out, v, bucket, position, error_json);
 }
 
 arcadedb_status arcadedb_value_edge_in(arcadedb_value v, int32_t *bucket, int64_t *position, char **error_json) {
+  ZERO(bucket);
+  ZERO(position);
   STATUS_CALL(value_edge_in, v, bucket, position, error_json);
 }
 
@@ -407,9 +441,11 @@ arcadedb_status arcadedb_params_put_vector(arcadedb_params p, const char *name, 
 }
 
 arcadedb_status arcadedb_params_put_list(arcadedb_params p, const char *name, arcadedb_params *child, char **error_json) {
+  ZERO(child);
   STATUS_CALL(params_put_list, p, name, child, error_json);
 }
 
 arcadedb_status arcadedb_params_put_map(arcadedb_params p, const char *name, arcadedb_params *child, char **error_json) {
+  ZERO(child);
   STATUS_CALL(params_put_map, p, name, child, error_json);
 }
