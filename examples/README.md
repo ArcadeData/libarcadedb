@@ -34,4 +34,11 @@ The demo links `target/lib` through cgo and embeds an rpath to it, so `cd exampl
 
 ## Rust
 
-See `examples/rust`.
+```bash
+examples/rust/run.sh   # checks ffi.rs against the header, then cargo run --release
+```
+
+`examples/rust/src/ffi.rs` declares every header function by hand (no bindgen, no dependencies);
+`scripts/check-rust-ffi.sh` fails when its set of `arcadedb_*` names differs from `include/arcadedb.h`. `build.rs` links
+`target/lib` and embeds an rpath to it, so `cd examples/rust && cargo run --release` also works without
+`DYLD_LIBRARY_PATH`.
