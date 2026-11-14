@@ -1,0 +1,94 @@
+name: Nightly
+
+# The native library on Linux x64 and macOS arm64, against the released engine and the engine snapshot.
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  native:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15]
+        engine: ["26.11.1", "26.12.1-SNAPSHOT"]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      # Linux: a 12g builder heap on the 16 GB runner, with swap as headroom
+      - name: Builder heap (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          echo "XMX=12g" >> "$GITHUB_ENV"
+          sudo fallocate -l 8G /swapfile.native
+          sudo chmod 600 /swapfile.native
+          sudo mkswap /swapfile.native
+          sudo swapon /swapfile.native
+          free -m
+
+      # macOS: the 7 GB runner needs a smaller heap and fewer compiler threads
+      - name: Builder heap (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          echo "XMX=5g" >> "$GITHUB_ENV"
+          echo "NATIVE_IMAGE_OPTIONS=-J-Xmx5g -H:NumberOfThreads=2" >> "$GITHUB_ENV"
+
+      - name: Install valgrind
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q valgrind zlib1g-dev
+
+      - uses: ./.github/actions/setup-graalvm
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: examples/go/go.mod
+          cache: false
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: m2-native-${{ runner.os }}-${{ hashFiles('pom.xml') }}
+          restore-keys: m2-native-${{ runner.os }}-
+
+      - name: Build the native library
+        run: scripts/build-native.sh target/lib -Darcadedb.version=${{ matrix.engine }}
+
+      - name: Upload the build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-build-log-${{ matrix.os }}-${{ matrix.engine }}
+          path: target/lib/build.log
+          if-no-files-found: ignore
+
+      - name: Check the exported symbols
+        run: scripts/check-exports.sh
+
+      - name: C smoke test
+        run: scripts/run-c-smoke.sh
+
+      - name: C demo
+        run: examples/c/run.sh
+
+      - name: C demo under a leak check
+        run: LEAK_CHECK=1 examples/c/run.sh
+
+      - name: Go demo
+        run: examples/go/run.sh
+
+      - name: Rust FFI declarations
+        run: scripts/check-rust-ffi.sh
+
+      - name: Rust demo
+        run: examples/rust/run.sh
