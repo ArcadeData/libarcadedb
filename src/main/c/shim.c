@@ -4,6 +4,8 @@
  * One isolate per process, created on first use; each call attaches the calling thread when it is not attached yet.
  * This file does not include the generated graal_isolate.h, so it compiles before the image exists.
  */
+/* strdup is POSIX, not C11: glibc hides it under -std=c11 unless a feature macro asks for it */
+#define _POSIX_C_SOURCE 200809L
 #include "arcadedb.h"
 
 #include <pthread.h>
