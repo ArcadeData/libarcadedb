@@ -1,0 +1,11 @@
+target/
+.superpowers/
+examples/rust/target/
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+log/

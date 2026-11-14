@@ -1,0 +1,12 @@
+{
+  "rules": [
+    { "includeClasses": "**" },
+    { "excludeClasses": "org.junit.**" },
+    { "excludeClasses": "org.assertj.**" },
+    { "excludeClasses": "org.opentest4j.**" },
+    { "excludeClasses": "org.apiguardian.**" },
+    { "excludeClasses": "net.bytebuddy.**" },
+    { "excludeClasses": "org.apache.maven.**" },
+    { "excludeClasses": "com.arcadedb.nativelib.*" }
+  ]
+}

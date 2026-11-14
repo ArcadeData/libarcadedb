@@ -1,0 +1,288 @@
+package com.arcadedb.nativelib;
+
+import com.arcadedb.serializer.json.JSONObject;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class StatementTest {
+  private static final int KIND_RECORD = ValueKind.RECORD.code();
+  private static final int KIND_MAP    = ValueKind.MAP.code();
+
+  @AfterEach
+  void shutdown() {
+    NativeLibApi.shutdown();
+  }
+
+  private static long openDb(final Path dir) {
+    return NativeLibApi.openDatabase(TempDirs.newDbPath(dir), NativeLibApi.OPEN_CREATE);
+  }
+
+  private static void run(final long session, final String language, final String text) {
+    NativeLibApi.closeCursor(NativeLibApi.command(session, language, text, 0));
+  }
+
+  private static long count(final long session, final String type) {
+    final long c = NativeLibApi.query(session, "sql", "SELECT count(*) AS c FROM " + type, 0);
+    final long row = NativeLibApi.next(c);
+    final long n = NativeLibApi.valueInt(NativeLibApi.mapGet(row, "c"));
+    NativeLibApi.closeCursor(c);
+    return n;
+  }
+
+  private static List<String> keys(final long map) {
+    final List<String> keys = new ArrayList<>();
+    for (int i = 0; i < NativeLibApi.mapLen(map); i++)
+      keys.add(new String(NativeLibApi.mapKey(map, i), StandardCharsets.UTF_8));
+    return keys;
+  }
+
+  private static String category(final Throwable t) {
+    return new JSONObject(ErrorInfo.toJson(t)).getString("category");
+  }
+
+  @Test
+  void implicitCommandCommits(@TempDir final Path dir) {
+    final long db = openDb(dir);
+    final long s = NativeLibApi.openSession(db);
+    run(s, "sql", "CREATE VERTEX TYPE Person");
+    final long p = NativeLibApi.paramsNew();
+    NativeLibApi.putString(p, "n", "Ann");
+    NativeLibApi.closeCursor(NativeLibApi.command(s, "opencypher", "CREATE (:Person {name:$n})", p));
+    NativeLibApi.paramsFree(p);
+    final long other = NativeLibApi.openSession(db);
+    assertThat(count(other, "Person")).isEqualTo(1);
+  }
+
+  @Test
+  void failedImplicitCommandRollsBack(@TempDir final Path dir) {
+    final long s = NativeLibApi.openSession(openDb(dir));
+    run(s, "sql", "CREATE DOCUMENT TYPE Doc");
+    run(s, "sql", "CREATE PROPERTY Doc.id INTEGER");
+    run(s, "sql", "CREATE INDEX ON Doc (id) UNIQUE");
+    final String script = "INSERT INTO Doc SET id = 1; INSERT INTO Doc SET id = 1;";
+    final Throwable[] thrown = new Throwable[1];
+    assertThatThrownBy(() -> {
+      try {
+        NativeLibApi.command(s, "sqlscript", script, 0);
+      } catch (final RuntimeException e) {
+        thrown[0] = e;
+        throw e;
+      }
+    }).isInstanceOf(RuntimeException.class);
+    assertThat(category(thrown[0])).isEqualTo("DUPLICATED_KEY");
+    assertThat(count(s, "Doc")).isZero();
+  }
+
+  @Test
+  void queryInsideTransactionSeesUncommittedWrites(@TempDir final Path dir) {
+    final long s = NativeLibApi.openSession(openDb(dir));
+    run(s, "sql", "CREATE DOCUMENT TYPE Doc");
+    NativeLibApi.begin(s);
+    run(s, "sql", "INSERT INTO Doc SET id = 1");
+    assertThat(count(s, "Doc")).isEqualTo(1);
+    NativeLibApi.rollback(s);
+    assertThat(count(s, "Doc")).isZero();
+  }
+
+  private static long personSession(final Path dir) {
+    final long s = NativeLibApi.openSession(openDb(dir));
+    run(s, "sql", "CREATE VERTEX TYPE Person");
+    run(s, "sql", "INSERT INTO Person SET name = 'Ann'");
+    return s;
+  }
+
+  @Test
+  void rowsArePropertyMapsInOrder(@TempDir final Path dir) {
+    final long s = personSession(dir);
+    final long c = NativeLibApi.query(s, "sql", "SELECT name, 1 AS one FROM Person", 0);
+    final long row = NativeLibApi.next(c);
+    assertThat(NativeLibApi.valueKind(row)).isEqualTo(KIND_MAP);
+    assertThat(keys(row)).containsExactly("name", "one");
+    assertThat(NativeLibApi.next(c)).isZero();
+  }
+
+  @Test
+  void bareElementRowIsRecord(@TempDir final Path dir) {
+    final long s = personSession(dir);
+    final long c = NativeLibApi.query(s, "opencypher", "MATCH (p:Person) RETURN p, 1 AS one", 0);
+    final long row = NativeLibApi.next(c);
+    assertThat(NativeLibApi.valueKind(row)).isEqualTo(KIND_MAP);
+    assertThat(keys(row)).containsExactly("p", "one");
+    assertThat(NativeLibApi.valueKind(NativeLibApi.mapGet(row, "p"))).isEqualTo(KIND_RECORD);
+    final long c2 = NativeLibApi.query(s, "sql", "SELECT FROM Person", 0);
+    assertThat(NativeLibApi.valueKind(NativeLibApi.next(c2))).isEqualTo(KIND_RECORD);
+  }
+
+  @Test
+  void previousRowValuesDieOnNext(@TempDir final Path dir) {
+    final long s = personSession(dir);
+    run(s, "sql", "INSERT INTO Person SET name = 'Bob'");
+    final long c = NativeLibApi.query(s, "sql", "SELECT name FROM Person", 0);
+    final long first = NativeLibApi.next(c);
+    final long child = NativeLibApi.mapGet(first, "name");
+    assertThat(NativeLibApi.next(c)).isNotZero();
+    assertThatThrownBy(() -> NativeLibApi.valueKind(first)).isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.valueKind(child)).isInstanceOf(ArgumentException.class);
+  }
+
+  @Test
+  void cursorDiesWithItsTransaction(@TempDir final Path dir) {
+    final long s = personSession(dir);
+    NativeLibApi.begin(s);
+    final long c = NativeLibApi.query(s, "sql", "SELECT FROM Person", 0);
+    NativeLibApi.commit(s);
+    assertThatThrownBy(() -> NativeLibApi.next(c)).isInstanceOf(ArgumentException.class)
+        .hasMessage("result outlived its transaction");
+    NativeLibApi.closeCursor(c);
+    assertThatThrownBy(() -> NativeLibApi.closeCursor(c)).isInstanceOf(ArgumentException.class);
+  }
+
+  @Test
+  void cursorDiesWithSessionAndDatabase(@TempDir final Path dir) {
+    final long db = openDb(dir);
+    final long s = NativeLibApi.openSession(db);
+    run(s, "sql", "CREATE VERTEX TYPE Person");
+    run(s, "sql", "INSERT INTO Person SET name = 'Ann'");
+    final long c1 = NativeLibApi.query(s, "sql", "SELECT FROM Person", 0);
+    NativeLibApi.closeSession(s);
+    assertThatThrownBy(() -> NativeLibApi.next(c1)).isInstanceOf(ArgumentException.class);
+    final long s2 = NativeLibApi.openSession(db);
+    final long c2 = NativeLibApi.query(s2, "sql", "SELECT FROM Person", 0);
+    final long row = NativeLibApi.next(c2);
+    NativeLibApi.closeDatabase(db);
+    assertThatThrownBy(() -> NativeLibApi.next(c2)).isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.valueKind(row)).isInstanceOf(ArgumentException.class);
+  }
+
+  @Test
+  void shutdownWithOpenCursorsIsClean(@TempDir final Path dir) {
+    final long s = personSession(dir);
+    NativeLibApi.query(s, "sql", "SELECT FROM Person", 0);
+    NativeLibApi.shutdown();
+  }
+
+  @Test
+  void foreignTransactionBlocksStatements(@TempDir final Path dir) {
+    final long db = openDb(dir);
+    final long a = NativeLibApi.openSession(db);
+    final long b = NativeLibApi.openSession(db);
+    NativeLibApi.begin(a);
+    assertThatThrownBy(() -> NativeLibApi.query(b, "sql", "SELECT 1", 0)).isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.command(b, "sql", "CREATE DOCUMENT TYPE T", 0)).isInstanceOf(ArgumentException.class);
+  }
+
+  @Test
+  void lazyCursorDoesNotRunInsideForeignTransaction(@TempDir final Path dir) {
+    final long db = openDb(dir);
+    final long a = NativeLibApi.openSession(db);
+    final long b = NativeLibApi.openSession(db);
+    run(a, "sql", "CREATE DOCUMENT TYPE Doc");
+    run(a, "sql", "INSERT INTO Doc SET id = 1");
+    final long c = NativeLibApi.query(a, "sql", "SELECT FROM Doc", 0);
+    NativeLibApi.begin(b);
+    run(b, "sql", "INSERT INTO Doc SET id = 2");
+    assertThatThrownBy(() -> NativeLibApi.next(c)).isInstanceOf(ArgumentException.class)
+        .hasMessageContaining("another session of this database holds a transaction");
+    NativeLibApi.rollback(b);
+    assertThat(NativeLibApi.next(c)).isNotZero();
+    assertThat(NativeLibApi.next(c)).isZero();
+  }
+
+  @Test
+  void valuesAndResultCloseFromAnotherThreadAreRejected(@TempDir final Path dir) throws InterruptedException {
+    final long s = personSession(dir);
+    final long c = NativeLibApi.query(s, "sql", "SELECT name FROM Person", 0);
+    final long row = NativeLibApi.next(c);
+    final long name = NativeLibApi.mapGet(row, "name");
+    final List<Runnable> calls = List.of(//
+        () -> NativeLibApi.valueKind(row),//
+        () -> NativeLibApi.mapLen(row),//
+        () -> NativeLibApi.mapKey(row, 0),//
+        () -> NativeLibApi.mapValue(row, 0),//
+        () -> NativeLibApi.mapGet(row, "name"),//
+        () -> NativeLibApi.valueUtf8(name),//
+        () -> NativeLibApi.valueInt(name),//
+        () -> NativeLibApi.attachNative(name, () -> {
+        }),//
+        () -> NativeLibApi.closeCursor(c));
+    final List<Throwable> errors = new ArrayList<>();
+    final Thread t = new Thread(() -> {
+      for (final Runnable call : calls)
+        errors.add(catchThrowable(call));
+    });
+    t.start();
+    t.join();
+    assertThat(errors).hasSize(calls.size());
+    for (final Throwable e : errors)
+      assertThat(e).isInstanceOf(ArgumentException.class).hasMessageContaining("thread other than the one that opened");
+    // the owner thread still reads the row and closes the result
+    assertThat(NativeLibApi.valueUtf8(name)).isEqualTo("Ann".getBytes(StandardCharsets.UTF_8));
+    NativeLibApi.closeCursor(c);
+    assertThatThrownBy(() -> NativeLibApi.valueKind(row)).isInstanceOf(ArgumentException.class);
+  }
+
+  @Test
+  void nullLanguageOrTextIsAnArgumentError(@TempDir final Path dir) {
+    final long s = NativeLibApi.openSession(openDb(dir));
+    assertThatThrownBy(() -> NativeLibApi.query(s, null, "SELECT 1", 0)).isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.query(s, "sql", null, 0)).isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.command(s, null, "SELECT 1", 0)).isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.command(s, "sql", null, 0)).isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.openDatabase(null, NativeLibApi.OPEN_CREATE)).isInstanceOf(ArgumentException.class);
+    assertThat(category(catchThrowable(() -> NativeLibApi.query(s, "sql", null, 0)))).isEqualTo("ARGUMENT");
+  }
+
+  @Test
+  void parseErrorIsClassified(@TempDir final Path dir) {
+    final long s = NativeLibApi.openSession(openDb(dir));
+    final Throwable t = catchThrowable(() -> NativeLibApi.query(s, "sql", "SELEC x", 0));
+    assertThat(t).isNotNull();
+    assertThat(category(t)).isEqualTo("PARSING");
+  }
+
+  @Test
+  void readOnlyQueryRejectsWrites(@TempDir final Path dir) {
+    final long s = NativeLibApi.openSession(openDb(dir));
+    run(s, "sql", "CREATE DOCUMENT TYPE Doc");
+    assertThatThrownBy(() -> NativeLibApi.query(s, "sql", "INSERT INTO Doc SET id = 1", 0)).isInstanceOf(RuntimeException.class);
+    assertThat(count(s, "Doc")).isZero();
+  }
+
+  @Test
+  void utf8AndNulParamsRoundTrip(@TempDir final Path dir) {
+    final long s = NativeLibApi.openSession(openDb(dir));
+    run(s, "sql", "CREATE DOCUMENT TYPE Doc");
+    final String text = "a\u0000é漢";
+    final long p = NativeLibApi.paramsNew();
+    NativeLibApi.putString(p, "v", text);
+    final long m = NativeLibApi.putMap(p, "m");
+    NativeLibApi.putInt(m, "é漢", 7);
+    NativeLibApi.closeCursor(NativeLibApi.command(s, "sql", "INSERT INTO Doc SET s = :v, m = :m", p));
+    NativeLibApi.paramsFree(p);
+    final long c = NativeLibApi.query(s, "sql", "SELECT s, m FROM Doc", 0);
+    final long row = NativeLibApi.next(c);
+    final byte[] bytes = NativeLibApi.valueUtf8(NativeLibApi.mapGet(row, "s"));
+    assertThat(bytes).isEqualTo(text.getBytes(StandardCharsets.UTF_8)).hasSize(7);
+    final long map = NativeLibApi.mapGet(row, "m");
+    assertThat(keys(map)).containsExactly("é漢");
+    assertThat(NativeLibApi.valueInt(NativeLibApi.mapValue(map, 0))).isEqualTo(7);
+  }
+
+  private static Throwable catchThrowable(final Runnable r) {
+    try {
+      r.run();
+      return null;
+    } catch (final Throwable t) {
+      return t;
+    }
+  }
+}
