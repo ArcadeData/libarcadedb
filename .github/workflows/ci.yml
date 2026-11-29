@@ -3,6 +3,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -33,8 +34,10 @@ jobs:
       run:
         shell: bash
     env:
-      # the builder heap: 12g of the runner's 16 GB, with the swap below as headroom
-      XMX: 12g
+      # the builder heap: 10g of the runner's 16 GB and 3 compiler threads, with the swap below as headroom. 12g with a thread per
+      # core starved the runner until it lost its connection to GitHub ("The hosted runner lost communication with the server")
+      XMX: 10g
+      NATIVE_IMAGE_OPTIONS: -H:NumberOfThreads=3
     steps:
       - uses: actions/checkout@v4
 
