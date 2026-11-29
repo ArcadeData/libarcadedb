@@ -25,12 +25,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Linux: a 12g builder heap on the 16 GB runner, with swap as headroom
+      # Linux: a 10g builder heap and 3 compiler threads on the 16 GB runner, with swap as headroom (12g with a thread per core
+      # starved the runner until it lost its connection to GitHub)
       - name: Builder heap (Linux)
         if: runner.os == 'Linux'
         run: |
           set -euo pipefail
-          echo "XMX=12g" >> "$GITHUB_ENV"
+          echo "XMX=10g" >> "$GITHUB_ENV"
+          echo "NATIVE_IMAGE_OPTIONS=-H:NumberOfThreads=3" >> "$GITHUB_ENV"
           sudo fallocate -l 8G /swapfile.native
           sudo chmod 600 /swapfile.native
           sudo mkswap /swapfile.native
