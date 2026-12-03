@@ -23,7 +23,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Linux: a 10g builder heap and 3 compiler threads on the 16 GB runner, with swap as headroom (12g with a thread per core
       # starved the runner until it lost its connection to GitHub)
@@ -54,14 +54,14 @@ jobs:
 
       - uses: ./.github/actions/setup-graalvm
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: examples/go/go.mod
           cache: false
 
       - uses: dtolnay/rust-toolchain@stable
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.m2/repository
           key: m2-native-${{ runner.os }}-${{ hashFiles('pom.xml') }}
@@ -72,7 +72,7 @@ jobs:
 
       - name: Upload the build log
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: native-build-log-${{ matrix.os }}-${{ matrix.engine }}
           path: target/lib/build.log
