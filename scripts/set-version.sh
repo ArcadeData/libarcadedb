@@ -1,16 +1,14 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Sets the release version (the engine version) in a checkout:
-#   pom.xml                        the project <version> and the <arcadedb.version> property
-#   .github/workflows/nightly.yml  the released-engine entry of the engine matrix (the -SNAPSHOT entry is kept)
-# Idempotent; needs no Maven.
+# Sets the release version (the engine version) in a checkout's pom.xml: the project <version> and the <arcadedb.version>
+# property. The nightly workflow reads the released engine from the pom, so no workflow file changes (the release workflow's
+# token may not push workflow files). Idempotent; needs no Maven.
 #
 # Usage: scripts/set-version.sh VERSION [ROOT]   (ROOT defaults to this repository)
 set -euo pipefail
 version=${1:?usage: set-version.sh VERSION [ROOT]}
 ROOT=${2:-$(cd "$(dirname "$0")/.." && pwd)}
 pom="$ROOT/pom.xml"
-nightly="$ROOT/.github/workflows/nightly.yml"
 
 # rewrite FILE with awk PROGRAM, failing unless the program reports exactly one change per expected marker
 rewrite() {
@@ -29,7 +27,3 @@ rewrite "$pom" '
   { print }
   END { exit !(p && a) }'
 
-rewrite "$nightly" '
-  /^ *engine: \["[^"]*", "[^"]*-SNAPSHOT"\]/ { sub(/\["[^"]*"/, "[\"" v "\""); n = 1 }
-  { print }
-  END { exit !n }'
