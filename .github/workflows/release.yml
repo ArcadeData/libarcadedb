@@ -1,0 +1,138 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Release
+
+# Publishes a GitHub Release of libarcadedb built on an ArcadeDB engine release. The release version is the engine version
+# (libarcadedb 26.12.1 is built on arcadedb-engine 26.12.1) and the tag is bare, as upstream's. Nothing is pushed until the
+# build and every check pass on both platforms; dry_run stops before the publish job.
+on:
+  workflow_dispatch:
+    inputs:
+      engine_version:
+        description: Upstream ArcadeDB release tag, e.g. 26.12.1 (empty means the latest upstream release)
+        required: false
+        default: ""
+      dry_run:
+        description: Build, check and package only; push nothing and create no release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      sha: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Release from main only
+        if: ${{ !inputs.dry_run && github.ref != 'refs/heads/main' }}
+        run: |
+          echo "a release runs from main, not $GITHUB_REF (a dry run may use any branch)" >&2
+          exit 1
+
+      - name: Resolve and validate the version
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ENGINE_VERSION: ${{ inputs.engine_version }}
+        run: |
+          set -euo pipefail
+          version=$(scripts/release-check.sh "$ENGINE_VERSION")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Releasing libarcadedb $version on arcadedb-engine $version" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    needs: resolve
+    name: build / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.resolve.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+
+      - name: Set the release version
+        run: scripts/set-version.sh "$VERSION"
+
+      - uses: ./.github/actions/native-verify
+        with:
+          build-log-name: release-build-log-${{ matrix.os }}
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          sbom="target/libarcadedb-$VERSION.cdx.json"
+          scripts/package-release.sh "$VERSION" target/lib "$sbom" dist
+          # the SBOM is the same on both platforms: attach it once, from the Linux leg
+          if [ "$RUNNER_OS" = Linux ]; then cp "$sbom" dist/; fi
+          ls -l dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.os }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    needs: [resolve, build]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.resolve.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: dist
+
+      - name: Checksums
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Commit and tag the version
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/set-version.sh "$VERSION"
+          git add pom.xml
+          git diff --cached --quiet || git commit -m "release: $VERSION"
+          git tag -a "$VERSION" -m "libarcadedb $VERSION"
+          # one atomic push: if main moved since the build, both the commit and the tag are rejected
+          git push --atomic origin "HEAD:refs/heads/main" "refs/tags/$VERSION"
+
+      - name: Create the GitHub Release
+        run: |
+          gh release create "$VERSION" dist/* \
+            --verify-tag \
+            --title "libarcadedb $VERSION" \
+            --generate-notes \
+            --notes "Built on [ArcadeDB $VERSION](https://github.com/ArcadeData/arcadedb/releases/tag/$VERSION)."
