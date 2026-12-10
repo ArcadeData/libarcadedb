@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Native build and checks
+description: >-
+  Builds the native library into target/lib on Linux x64 or macOS arm64 and runs the exported-symbol check, the C smoke test,
+  the C demo (also under a leak check), the Go demo, the Rust FFI declaration check and the Rust demo. The caller checks out.
+inputs:
+  maven-args:
+    description: Extra Maven arguments for scripts/build-native.sh, e.g. -Darcadedb.version=26.12.1-SNAPSHOT
+    required: false
+    default: ""
+  build-log-name:
+    description: Name of the artifact holding the native build log, uploaded when the build fails (unique per job and matrix leg)
+    required: true
+runs:
+  using: composite
+  steps:
+    # Linux: a 10g builder heap and 3 compiler threads on the 16 GB runner, with swap as headroom (12g with a thread per core
+    # starved the runner until it lost its connection to GitHub)
+    - name: Builder heap (Linux)
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        set -euo pipefail
+        echo "XMX=10g" >> "$GITHUB_ENV"
+        echo "NATIVE_IMAGE_OPTIONS=-H:NumberOfThreads=3" >> "$GITHUB_ENV"
+        sudo fallocate -l 8G /swapfile.native
+        sudo chmod 600 /swapfile.native
+        sudo mkswap /swapfile.native
+        sudo swapon /swapfile.native
+        free -m
+
+    # macOS: the 7 GB runner needs a smaller heap and fewer compiler threads
+    - name: Builder heap (macOS)
+      if: runner.os == 'macOS'
+      shell: bash
+      run: |
+        echo "XMX=5g" >> "$GITHUB_ENV"
+        echo "NATIVE_IMAGE_OPTIONS=-J-Xmx5g -H:NumberOfThreads=2" >> "$GITHUB_ENV"
+
+    - name: Install valgrind
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update -q
+        sudo apt-get install -y -q valgrind zlib1g-dev
+
+    - uses: ./.github/actions/setup-graalvm
+
+    - uses: actions/setup-go@v7
+      with:
+        go-version-file: examples/go/go.mod
+        cache: false
+
+    - uses: dtolnay/rust-toolchain@stable
+
+    - uses: actions/cache@v6
+      with:
+        path: ~/.m2/repository
+        key: m2-native-${{ runner.os }}-${{ hashFiles('pom.xml') }}
+        restore-keys: m2-native-${{ runner.os }}-
+
+    - name: Build the native library
+      shell: bash
+      env:
+        MAVEN_ARGS_IN: ${{ inputs.maven-args }}
+      # word splitting of the Maven arguments is intended
+      run: |
+        # shellcheck disable=SC2086
+        scripts/build-native.sh target/lib $MAVEN_ARGS_IN
+
+    - name: Upload the build log
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.build-log-name }}
+        path: target/lib/build.log
+        if-no-files-found: ignore
+
+    - name: Check the exported symbols
+      shell: bash
+      run: scripts/check-exports.sh
+
+    - name: C smoke test
+      shell: bash
+      run: scripts/run-c-smoke.sh
+
+    - name: C demo
+      shell: bash
+      run: examples/c/run.sh
+
+    - name: C demo under a leak check
+      shell: bash
+      run: LEAK_CHECK=1 examples/c/run.sh
+
+    - name: Go demo
+      shell: bash
+      run: examples/go/run.sh
+
+    - name: Rust FFI declarations
+      shell: bash
+      run: scripts/check-rust-ffi.sh
+
+    - name: Rust demo
+      shell: bash
+      run: examples/rust/run.sh

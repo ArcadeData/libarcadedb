@@ -10,6 +10,7 @@
   <packaging>jar</packaging>
   <name>libarcadedb</name>
   <description>The ArcadeDB engine as a GraalVM native shared library with a typed C ABI</description>
+  <url>https://github.com/ArcadeData/libarcadedb</url>
 
   <licenses>
     <license>
@@ -17,6 +18,11 @@
       <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
     </license>
   </licenses>
+
+  <scm>
+    <url>https://github.com/ArcadeData/libarcadedb</url>
+    <connection>scm:git:https://github.com/ArcadeData/libarcadedb.git</connection>
+  </scm>
 
   <properties>
     <arcadedb.version>26.11.1</arcadedb.version>
@@ -76,6 +82,31 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>3.6.1</version>
+      </plugin>
+      <!--
+        SBOM of what native-image compiles into libarcadedb_core: the compile and runtime dependencies (the engine and its
+        transitive dependencies). The GraalVM SDK (provided) and the test libraries are not in the image, so they are left out.
+      -->
+      <plugin>
+        <groupId>org.cyclonedx</groupId>
+        <artifactId>cyclonedx-maven-plugin</artifactId>
+        <version>2.9.3</version>
+        <executions>
+          <execution>
+            <id>sbom</id>
+            <phase>package</phase>
+            <goals><goal>makeBom</goal></goals>
+          </execution>
+        </executions>
+        <configuration>
+          <outputFormat>json</outputFormat>
+          <outputName>libarcadedb-${project.version}.cdx</outputName>
+          <includeCompileScope>true</includeCompileScope>
+          <includeRuntimeScope>true</includeRuntimeScope>
+          <includeProvidedScope>false</includeProvidedScope>
+          <includeTestScope>false</includeTestScope>
+          <includeSystemScope>false</includeSystemScope>
+        </configuration>
       </plugin>
     </plugins>
   </build>
