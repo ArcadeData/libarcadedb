@@ -6,7 +6,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.arcadedb</groupId>
   <artifactId>libarcadedb</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>26.12.1</version>
   <packaging>jar</packaging>
   <name>libarcadedb</name>
   <description>The ArcadeDB engine as a GraalVM native shared library with a typed C ABI</description>
@@ -25,7 +25,7 @@
   </scm>
 
   <properties>
-    <arcadedb.version>26.11.1</arcadedb.version>
+    <arcadedb.version>26.12.1</arcadedb.version>
     <graalvm.sdk.version>25.6.5.1</graalvm.sdk.version>
     <junit.version>6.1.3</junit.version>
     <assertj.version>3.27.7</assertj.version>
