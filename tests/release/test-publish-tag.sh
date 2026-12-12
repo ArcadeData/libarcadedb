@@ -8,7 +8,7 @@ source "$(dirname "$0")/lib.sh"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.invalid GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.invalid
-V=26.12.1
+V=99.0.0
 q() { git "$@" > /dev/null 2>&1; }
 
 # origin with main holding this repository's pom.xml and the scripts the publish step runs
