@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -16,13 +17,24 @@ jobs:
   jvm:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '25'
           cache: maven
       - run: mvn -B verify
+      - name: Release script tests
+        # test-release-check.sh reads public releases through gh; the job's token is read-only, on forks too
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          failed=0
+          for t in tests/release/test-*.sh; do
+            echo "== $t"
+            bash "$t" || failed=1
+          done
+          exit "$failed"
 
   # The native shared library on Linux x64, with the export check, the C smoke test and the three demos.
   # nightly.yml runs the same steps on Linux and macOS against the released and the snapshot engine.
@@ -39,7 +51,7 @@ jobs:
       XMX: 10g
       NATIVE_IMAGE_OPTIONS: -H:NumberOfThreads=3
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Add swap
         run: |
@@ -57,14 +69,16 @@ jobs:
 
       - uses: ./.github/actions/setup-graalvm
 
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: examples/go/go.mod
           cache: false
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
 
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository
           key: m2-native-${{ runner.os }}-${{ hashFiles('pom.xml') }}
@@ -75,7 +89,7 @@ jobs:
 
       - name: Upload the build log
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: native-build-log-linux
           path: target/lib/build.log
@@ -101,3 +115,16 @@ jobs:
 
       - name: Rust demo
         run: examples/rust/run.sh
+
+  # The one status check the main ruleset requires: it succeeds only when every job it needs succeeded.
+  ci-ok:
+    needs: [jvm, native]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for r in $RESULTS; do [ "$r" = success ] || exit 1; done

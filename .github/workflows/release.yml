@@ -30,7 +30,7 @@ jobs:
       version: ${{ steps.check.outputs.version }}
       sha: ${{ github.sha }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Release from main only
         if: ${{ !inputs.dry_run && github.ref != 'refs/heads/main' }}
@@ -63,7 +63,7 @@ jobs:
     env:
       VERSION: ${{ needs.resolve.outputs.version }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.resolve.outputs.sha }}
 
@@ -83,7 +83,7 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then cp "$sbom" dist/; fi
           ls -l dist
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist-${{ matrix.os }}
           path: dist/*
@@ -93,18 +93,21 @@ jobs:
     needs: [resolve, build]
     if: ${{ !inputs.dry_run }}
     runs-on: ubuntu-latest
+    # holds the deploy key that may push to main past the branch ruleset
+    environment: release
     permissions:
       contents: write
     env:
       VERSION: ${{ needs.resolve.outputs.version }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.resolve.outputs.sha }}
           fetch-depth: 0
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           pattern: dist-*
           merge-multiple: true

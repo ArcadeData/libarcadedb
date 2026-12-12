@@ -36,6 +36,10 @@ Maven Central and that the version isn't released yet. It builds and checks both
 `pom.xml`, tags it and publishes the release. `dry_run` stops before anything is pushed. `mvn package` writes the SBOM
 to `target/libarcadedb-<version>.cdx.json`; the release scripts are tested by `tests/release/test-*.sh`.
 
+The publish job pushes to the protected `main` branch with a write deploy key, stored as the `RELEASE_DEPLOY_KEY`
+secret of the `release` environment (limited to `main`). The "Release push check" workflow verifies that key by pushing
+an empty commit.
+
 ## Library layout
 
 The build produces two libraries in `target/lib`; ship and load them together, from the same directory:
