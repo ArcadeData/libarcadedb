@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 name: Set up GraalVM CE
-description: Downloads GraalVM CE 25.4.4.1.1 for the runner (Linux x64 or macOS arm64), checks its sha256 and exports GRAALVM_HOME.
+description: Downloads GraalVM CE 25.4.4.1.1 for the runner (Linux x64, Linux arm64 or macOS arm64), checks its sha256 and exports GRAALVM_HOME.
 runs:
   using: composite
   steps:
@@ -15,12 +15,16 @@ runs:
             asset=graalvm-community-jdk-25i4-25.0.4.1.1_linux-x64_bin.tar.gz
             sha256=05ccbbe783210b6886ff7b08fcd0b061c5dce4852b05db87284fc0e24abb08e2
             ;;
+          Linux-ARM64)
+            asset=graalvm-community-jdk-25i4-25.0.4.1.1_linux-aarch64_bin.tar.gz
+            sha256=e5f5e2f59643cf96765c741dc00b206f86c69c8c1bf843fe26050c871e0e2dbc
+            ;;
           macOS-ARM64)
             asset=graalvm-community-jdk-25i4-25.0.4.1.1_macos-aarch64_bin.tar.gz
             sha256=4ec9932aa4aab1afca0ea31982d32d6f956615c61fe21a227b49756b25adda4f
             ;;
           *)
-            echo "no GraalVM asset for $RUNNER_OS-$RUNNER_ARCH: Linux x64 and macOS arm64 only" >&2
+            echo "no GraalVM asset for $RUNNER_OS-$RUNNER_ARCH: Linux x64, Linux arm64 and macOS arm64 only" >&2
             exit 1
             ;;
         esac

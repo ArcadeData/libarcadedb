@@ -39,6 +39,10 @@ esac
 
 # 1. the shim object first: it does not depend on the image, so a C error fails fast
 mkdir -p "$ROOT/target"
+# arm64 Linux kernels use 4K or 64K memory pages; an image built for 64K loads on both
+if [ "$(uname -sm)" = "Linux aarch64" ]; then
+  NATIVE_IMAGE_OPTIONS="-H:PageSize=65536${NATIVE_IMAGE_OPTIONS:+ $NATIVE_IMAGE_OPTIONS}"
+fi
 cc -std=c11 -Wall -Wextra -Werror -c -fPIC -O2 -I"$ROOT/include" "$ROOT/src/main/c/shim.c" -o "$ROOT/target/shim.o"
 
 # 2. the native image (slow: tens of minutes)
