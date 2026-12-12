@@ -44,9 +44,22 @@ cc -std=c11 -Wall -Wextra -Werror -c -fPIC -O2 -I"$ROOT/include" "$ROOT/src/main
 # 2. the native image (slow: tens of minutes)
 rm -f "$ROOT/target/libarcadedb_core.$EXT" "$OUT/libarcadedb_core.$EXT" "$OUT/libarcadedb.$EXT"
 export JAVA_HOME=$GRAALVM_HOME PATH=$GRAALVM_HOME/bin:$PATH
-export NATIVE_IMAGE_OPTIONS="-J-Xmx$XMX $CORE_LINK${NATIVE_IMAGE_OPTIONS:+ $NATIVE_IMAGE_OPTIONS}"
+# CompilationExpirationPeriod: three times the default, the builder timed out compiling one method on a busy runner
+export NATIVE_IMAGE_OPTIONS="-J-Xmx$XMX -H:CompilationExpirationPeriod=900 $CORE_LINK${NATIVE_IMAGE_OPTIONS:+ $NATIVE_IMAGE_OPTIONS}"
 echo "building libarcadedb_core.$EXT (log: $OUT/build.log)"
-if ! (cd "$ROOT" && mvn -B --no-transfer-progress -Pnative -DskipTests "$@" package) > "$OUT/build.log" 2>&1; then
+build_image() {
+  (cd "$ROOT" && mvn -B --no-transfer-progress -Pnative -DskipTests "$@" package) > "$OUT/build.log" 2>&1
+}
+built=0
+build_image "$@" || built=$?
+# retried once, and only for a compiler timeout, which is intermittent; any other failure is real
+if [ "$built" -ne 0 ] && grep -a -q CompilationAlarm "$OUT/build.log"; then
+  cp "$OUT/build.log" "$OUT/build.log.first"
+  echo "the compiler timed out, building once more (first log: $OUT/build.log.first)" >&2
+  built=0
+  build_image "$@" || built=$?
+fi
+if [ "$built" -ne 0 ]; then
   tail -60 "$OUT/build.log" >&2
   echo "native image build failed, full log: $OUT/build.log" >&2
   exit 1
