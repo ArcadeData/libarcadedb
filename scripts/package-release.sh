@@ -16,8 +16,9 @@ die() { echo "package-release: $*" >&2; exit 1; }
 
 case "$(uname -sm)" in
   "Linux x86_64") ext=so; platform=linux-x86_64 ;;
+  "Linux aarch64") ext=so; platform=linux-aarch64 ;;
   "Darwin arm64") ext=dylib; platform=macos-arm64 ;;
-  *) die "unsupported platform $(uname -sm): Linux x86_64 and macOS arm64 only" ;;
+  *) die "unsupported platform $(uname -sm): Linux x86_64, Linux aarch64 and macOS arm64 only" ;;
 esac
 
 for lib in libarcadedb libarcadedb_core; do
