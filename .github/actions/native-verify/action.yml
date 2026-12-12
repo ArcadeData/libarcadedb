@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 name: Native build and checks
 description: >-
-  Builds the native library into target/lib on Linux x64 or macOS arm64 and runs the exported-symbol check, the C smoke test,
-  the C demo (also under a leak check), the Go demo, the Rust FFI declaration check and the Rust demo. The caller checks out.
+  Builds the native library into target/lib on Linux x64, Linux arm64 or macOS arm64 and runs the exported-symbol check, the
+  glibc floor check (Linux), the C smoke test, the C demo (also under a leak check), the Go demo, the Rust FFI declaration
+  check and the Rust demo. The caller checks out.
 inputs:
   maven-args:
     description: Extra Maven arguments for scripts/build-native.sh, e.g. -Darcadedb.version=26.12.1-SNAPSHOT
@@ -58,8 +59,8 @@ runs:
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.m2/repository
-        key: m2-native-${{ runner.os }}-${{ hashFiles('pom.xml') }}
-        restore-keys: m2-native-${{ runner.os }}-
+        key: m2-native-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pom.xml') }}
+        restore-keys: m2-native-${{ runner.os }}-${{ runner.arch }}-
 
     - name: Build the native library
       shell: bash
@@ -71,11 +72,12 @@ runs:
         scripts/build-native.sh target/lib $MAVEN_ARGS_IN
 
     - name: Upload the build log
-      if: failure()
+      # build.log.first exists when the build was retried, also when the retry succeeded
+      if: failure() || hashFiles('target/lib/build.log.first') != ''
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ${{ inputs.build-log-name }}
-        path: target/lib/build.log
+        path: target/lib/build.log*
         if-no-files-found: ignore
 
     - name: Check the exported symbols

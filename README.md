@@ -26,13 +26,15 @@ Each release is built on an ArcadeDB engine release and carries its version: lib
 
 | Asset | Contents |
 |---|---|
-| `libarcadedb-<version>-linux-x86_64.tar.gz`, `libarcadedb-<version>-macos-arm64.tar.gz` | `lib/` (both libraries), `include/arcadedb.h`, `LICENSE`, `NOTICE`, the SBOM |
+| `libarcadedb-<version>-linux-x86_64.tar.gz`, `libarcadedb-<version>-linux-aarch64.tar.gz`, `libarcadedb-<version>-macos-arm64.tar.gz` | `lib/` (both libraries), `include/arcadedb.h`, `LICENSE`, `NOTICE`, the SBOM |
 | `libarcadedb-<version>.cdx.json` | CycloneDX SBOM: the engine and every Java dependency compiled into the native image |
 | `SHA256SUMS` | SHA-256 of every other asset (`sha256sum -c SHA256SUMS`) |
 
+The Linux libraries need glibc 2.35 or newer (Ubuntu 22.04).
+
 To cut a release once upstream has tagged one: Actions → Release → Run workflow on `main`, with the upstream tag (empty
 means the latest upstream release). The workflow checks that the upstream release exists, that `arcadedb-engine` is on
-Maven Central and that the version isn't released yet. It builds and checks both platforms, then commits the version to
+Maven Central and that the version isn't released yet. It builds and checks every platform, then commits the version to
 `pom.xml`, tags it and publishes the release. `dry_run` stops before anything is pushed. `mvn package` writes the SBOM
 to `target/libarcadedb-<version>.cdx.json`; the release scripts are tested by `tests/release/test-*.sh`.
 

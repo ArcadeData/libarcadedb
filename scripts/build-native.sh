@@ -60,6 +60,7 @@ build_image "$@" || built=$?
 if [ "$built" -ne 0 ] && grep -a -q CompilationAlarm "$OUT/build.log"; then
   cp "$OUT/build.log" "$OUT/build.log.first"
   echo "the compiler timed out, building once more (first log: $OUT/build.log.first)" >&2
+  if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::warning::native build retried after a compiler timeout"; fi
   built=0
   build_image "$@" || built=$?
 fi
