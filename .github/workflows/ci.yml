@@ -10,8 +10,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.ref }}
-  # only pull request runs supersede each other: a cancelled run on main would show a red ci-ok on its commit
+  # only pull request runs supersede each other. Every other run gets its own group: in a shared one GitHub would cancel a
+  # pending run when a third arrives, and a cancelled run on main shows a red ci-ok on its commit.
+  group: ci-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:

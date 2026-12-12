@@ -27,4 +27,8 @@ check "2.4 2.17"
 [ "$rc" -eq 0 ] && grep -qF 2.17 <<< "$out" && pass compares_numerically || fail compares_numerically "exit $rc: $out"
 check ""
 [ "$rc" -eq 1 ] && grep -qF "no GLIBC_" <<< "$out" && pass rejects_no_symbols || fail rejects_no_symbols "exit $rc: $out"
+
+# without a MAX argument the floor is the one the README states
+out=$(VERSIONS="2.35" PATH="$TMP/bin:$PATH" bash "$ROOT/scripts/check-glibc.sh" "$TMP/lib" 2>&1); rc=$?
+[ "$rc" -eq 1 ] && grep -qF "floor 2.34" <<< "$out" && pass default_floor_is_2_34 || fail default_floor_is_2_34 "exit $rc: $out"
 finish

@@ -30,7 +30,8 @@ Each release is built on an ArcadeDB engine release and carries its version: lib
 | `libarcadedb-<version>.cdx.json` | CycloneDX SBOM: the engine and every Java dependency compiled into the native image |
 | `SHA256SUMS` | SHA-256 of every other asset (`sha256sum -c SHA256SUMS`) |
 
-The Linux libraries need glibc 2.35 or newer (Ubuntu 22.04).
+The Linux libraries need glibc 2.34 or newer (Ubuntu 22.04, RHEL 9). The arm64 image is built for 64K memory pages so
+that it also loads on 4K kernels; only 4K kernels are tested.
 
 To cut a release once upstream has tagged one: Actions → Release → Run workflow on `main`, with the upstream tag (empty
 means the latest upstream release). The workflow checks that the upstream release exists, that `arcadedb-engine` is on
