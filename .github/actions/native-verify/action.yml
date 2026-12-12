@@ -82,6 +82,11 @@ runs:
       shell: bash
       run: scripts/check-exports.sh
 
+    - name: Check the glibc floor
+      if: runner.os == 'Linux'
+      shell: bash
+      run: scripts/check-glibc.sh
+
     - name: C smoke test
       shell: bash
       run: scripts/run-c-smoke.sh
