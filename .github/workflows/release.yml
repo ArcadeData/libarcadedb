@@ -56,7 +56,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       matrix:
-        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-15]
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-15, windows-latest]
     defaults:
       run:
         shell: bash

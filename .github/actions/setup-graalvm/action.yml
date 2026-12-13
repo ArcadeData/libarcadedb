@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 name: Set up GraalVM CE
-description: Downloads GraalVM CE 25.4.4.1.1 for the runner (Linux x64, Linux arm64 or macOS arm64), checks its sha256 and exports GRAALVM_HOME.
+description: Downloads GraalVM CE 25.4.4.1.1 for the runner (Linux x64, Linux arm64, macOS arm64 or Windows x64), checks its sha256 and exports GRAALVM_HOME.
 runs:
   using: composite
   steps:
@@ -23,23 +23,38 @@ runs:
             asset=graalvm-community-jdk-25i4-25.0.4.1.1_macos-aarch64_bin.tar.gz
             sha256=4ec9932aa4aab1afca0ea31982d32d6f956615c61fe21a227b49756b25adda4f
             ;;
+          Windows-X64)
+            asset=graalvm-community-jdk-25i4-25.0.4.1.1_windows-x64_bin.zip
+            sha256=2733ea1331f1a98b05dd55a768b07347051dad48f030dbbfa191b11a2ccf4144
+            ;;
           *)
-            echo "no GraalVM asset for $RUNNER_OS-$RUNNER_ARCH: Linux x64, Linux arm64 and macOS arm64 only" >&2
+            echo "no GraalVM asset for $RUNNER_OS-$RUNNER_ARCH: Linux x64, Linux arm64, macOS arm64 and Windows x64 only" >&2
             exit 1
             ;;
         esac
-        archive="$RUNNER_TEMP/graalvm.tar.gz"
+        temp=$RUNNER_TEMP
+        # D:\a\_temp on Windows: sha256sum and tar need the /d/a/_temp form
+        if [ "$RUNNER_OS" = Windows ]; then temp=$(cygpath -u "$temp"); fi
+        archive="$temp/$asset"
         curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 -o "$archive" "$GRAALVM_BASE/$asset"
         if command -v sha256sum > /dev/null; then
           echo "$sha256  $archive" | sha256sum -c -
         else
           echo "$sha256  $archive" | shasum -a 256 -c -
         fi
-        home="$RUNNER_TEMP/graalvm"
-        mkdir -p "$home"
-        tar -xzf "$archive" -C "$home" --strip-components=1
+        home="$temp/graalvm"
+        if [ "$RUNNER_OS" = Windows ]; then
+          # a zip with one top directory; the runner has 7z but no unzip
+          7z x -bd -bso0 -o"$(cygpath -w "$temp/graalvm-unpack")" "$(cygpath -w "$archive")"
+          mv "$temp"/graalvm-unpack/* "$home"
+          "$home/bin/native-image.cmd" --version
+          home=$(cygpath -m "$home")
+        else
+          mkdir -p "$home"
+          tar -xzf "$archive" -C "$home" --strip-components=1
+          # the macOS archive is a bundle: the JDK home is below Contents/Home
+          if [ -f "$home/Contents/Home/release" ]; then home="$home/Contents/Home"; fi
+          "$home/bin/native-image" --version
+        fi
         rm -f "$archive"
-        # the macOS archive is a bundle: the JDK home is below Contents/Home
-        if [ -f "$home/Contents/Home/release" ]; then home="$home/Contents/Home"; fi
-        "$home/bin/native-image" --version
         echo "GRAALVM_HOME=$home" >> "$GITHUB_ENV"

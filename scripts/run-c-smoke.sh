@@ -10,10 +10,21 @@ LIBDIR=$(cd "${1:-$ROOT/target/lib}" 2> /dev/null && pwd) || {
 }
 OUT=$ROOT/target/c-smoke
 mkdir -p "$OUT"
-cc -std=c11 -Wall -Werror -I"$ROOT/include" "$ROOT/tests/c/smoke.c" -L"$LIBDIR" -larcadedb -pthread -o "$OUT/smoke"
 case "$(uname -s)" in
-  Darwin) export DYLD_LIBRARY_PATH="$LIBDIR${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}" ;;
-  *) export LD_LIBRARY_PATH="$LIBDIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ;;
+  MINGW* | MSYS*)
+    MSYS2_ARG_CONV_EXCL='*' cl -nologo -std:c11 -MD -W3 -WX -D_CRT_SECURE_NO_WARNINGS -I"$(cygpath -m "$ROOT/include")" \
+      -I"$(cygpath -m "$ROOT/examples/c")" "$(cygpath -m "$ROOT/tests/c/smoke.c")" -Fo"$(cygpath -m "$OUT/smoke.obj")" \
+      -Fe"$(cygpath -m "$OUT/smoke.exe")" -link "$(cygpath -m "$LIBDIR/libarcadedb.lib")"
+    export PATH="$LIBDIR:$PATH"
+    ;;
+  *)
+    cc -std=c11 -Wall -Werror -I"$ROOT/include" -I"$ROOT/examples/c" "$ROOT/tests/c/smoke.c" -L"$LIBDIR" -larcadedb -pthread \
+      -o "$OUT/smoke"
+    case "$(uname -s)" in
+      Darwin) export DYLD_LIBRARY_PATH="$LIBDIR${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}" ;;
+      *) export LD_LIBRARY_PATH="$LIBDIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ;;
+    esac
+    ;;
 esac
 cd "$OUT"
 "$OUT/smoke"

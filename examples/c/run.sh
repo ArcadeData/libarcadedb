@@ -11,6 +11,16 @@ LIBDIR=$(cd "${1:-$ROOT/target/lib}" 2> /dev/null && pwd) || {
 }
 OUT=$ROOT/target/c-demo
 mkdir -p "$OUT"
+case "$(uname -s)" in
+  MINGW* | MSYS*)
+    MSYS2_ARG_CONV_EXCL='*' cl -nologo -std:c11 -MD -W3 -WX -D_CRT_SECURE_NO_WARNINGS -I"$(cygpath -m "$ROOT/include")" \
+      "$(cygpath -m "$ROOT/examples/c/demo.c")" -Fo"$(cygpath -m "$OUT/demo.obj")" -Fe"$(cygpath -m "$OUT/demo.exe")" \
+      -link "$(cygpath -m "$LIBDIR/libarcadedb.lib")"
+    if [ "${LEAK_CHECK:-0}" = 1 ]; then echo "no leak check on Windows: running the demo without one" >&2; fi
+    cd "$OUT"
+    PATH="$LIBDIR:$PATH" exec "$OUT/demo.exe"
+    ;;
+esac
 cc -std=c11 -Wall -Werror -I"$ROOT/include" "$ROOT/examples/c/demo.c" -L"$LIBDIR" -larcadedb -pthread -Wl,-rpath,"$LIBDIR" -o "$OUT/demo"
 case "$(uname -s)" in
   Darwin) export DYLD_LIBRARY_PATH="$LIBDIR${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}" ;;

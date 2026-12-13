@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 name: Native build and checks
 description: >-
-  Builds the native library into target/lib on Linux x64, Linux arm64 or macOS arm64 and runs the exported-symbol check, the
+  Builds the native library into target/lib on Linux x64, Linux arm64, macOS arm64 or Windows x64 and runs the exported-symbol check, the
   glibc floor check (Linux), the C smoke test, the C demo (also under a leak check), the Go demo, the Rust FFI declaration
   check and the Rust demo. The caller checks out.
 inputs:
@@ -37,6 +37,27 @@ runs:
       run: |
         echo "XMX=5g" >> "$GITHUB_ENV"
         echo "NATIVE_IMAGE_OPTIONS=-J-Xmx5g -H:NumberOfThreads=2" >> "$GITHUB_ENV"
+
+    - name: Builder heap (Windows)
+      if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        echo "XMX=10g" >> "$GITHUB_ENV"
+
+    # puts cl, link and dumpbin, and their include and library paths, in the environment of the following steps
+    - name: MSVC environment (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+        $before = $env:Path -split ';'
+        $lines = cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" > nul && set"
+        foreach ($line in $lines) {
+          if ($line -match '^(INCLUDE|LIB|LIBPATH)=') { $line >> $env:GITHUB_ENV }
+          elseif ($line -match '^Path=(.*)$') {
+            $Matches[1] -split ';' | Where-Object { $_ -and $before -notcontains $_ } >> $env:GITHUB_PATH
+          }
+        }
 
     - name: Install valgrind
       if: runner.os == 'Linux'
@@ -80,6 +101,14 @@ runs:
         path: target/lib/build.log*
         if-no-files-found: ignore
 
+    # the release workflow packages the same way; without this a platform's packaging would first run at a release
+    - name: Package the build
+      shell: bash
+      run: |
+        set -euo pipefail
+        archive=$(scripts/package-release.sh 0.0.0-ci target/lib target/libarcadedb-*.cdx.json target/package)
+        ls -l "$archive"
+
     - name: Check the exported symbols
       shell: bash
       run: scripts/check-exports.sh
@@ -98,6 +127,7 @@ runs:
       run: examples/c/run.sh
 
     - name: C demo under a leak check
+      if: runner.os != 'Windows'
       shell: bash
       run: LEAK_CHECK=1 examples/c/run.sh
 

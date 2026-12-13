@@ -3,6 +3,8 @@
 # Builds the native library into OUTDIR (default target/lib):
 #   libarcadedb_core.{so,dylib}  the GraalVM native image: the engine and the arcadedb__raw_* entry points
 #   libarcadedb.{so,dylib}       the C shim: the public arcadedb_* API of include/arcadedb.h, linked against the core
+# On Windows (Git Bash, with an MSVC environment) these are libarcadedb_core.dll and libarcadedb.dll, plus the import
+# library libarcadedb.lib.
 # The shim is a separate library because native-image exports only @CEntryPoint symbols from the image it links (it passes
 # the linker an export list of exactly those: -exported_symbols_list on macOS, a --version-script with "local: *" on Linux),
 # so shim symbols linked into the image would be hidden. This is the fallback of design spec section 5.3; see README.md.
@@ -31,8 +33,15 @@ case "$(uname -s)" in
     CORE_LINK="-H:NativeLinkerOption=-Wl,-soname,libarcadedb_core.so"
     SHIM_LINK=(-Wl,-rpath,'$ORIGIN' -Wl,-soname,libarcadedb.so -lpthread)
     ;;
+  MINGW* | MSYS*)
+    EXT=dll
+    CORE_LINK=""
+    # cl and mvn get D:/... paths: Git Bash's own path rewriting does not cover every option form
+    ROOT_WIN=$(cygpath -m "$ROOT")
+    OUT_WIN=$(cygpath -m "$OUT")
+    ;;
   *)
-    echo "unsupported platform $(uname -s): Linux and macOS only" >&2
+    echo "unsupported platform $(uname -s): Linux, macOS and Windows only" >&2
     exit 1
     ;;
 esac
@@ -43,11 +52,19 @@ mkdir -p "$ROOT/target"
 if [ "$(uname -sm)" = "Linux aarch64" ]; then
   NATIVE_IMAGE_OPTIONS="-H:PageSize=65536${NATIVE_IMAGE_OPTIONS:+ $NATIVE_IMAGE_OPTIONS}"
 fi
-cc -std=c11 -Wall -Wextra -Werror -c -fPIC -O2 -I"$ROOT/include" "$ROOT/src/main/c/shim.c" -o "$ROOT/target/shim.o"
+if [ "$EXT" = dll ]; then
+  MSYS2_ARG_CONV_EXCL='*' cl -nologo -c -std:c11 -experimental:c11atomics -MD -O2 -W3 -WX -I"$ROOT_WIN/include" \
+    -Fo"$ROOT_WIN/target/shim.obj" "$ROOT_WIN/src/main/c/shim.c"
+else
+  cc -std=c11 -Wall -Wextra -Werror -c -fPIC -O2 -I"$ROOT/include" "$ROOT/src/main/c/shim.c" -o "$ROOT/target/shim.o"
+fi
 
 # 2. the native image (slow: tens of minutes)
 rm -f "$ROOT/target/libarcadedb_core.$EXT" "$OUT/libarcadedb_core.$EXT" "$OUT/libarcadedb.$EXT"
-export JAVA_HOME=$GRAALVM_HOME PATH=$GRAALVM_HOME/bin:$PATH
+graal_bin=$GRAALVM_HOME/bin
+# PATH is ':' separated, so a D:/... home has to be given as /d/...
+if [ "$EXT" = dll ]; then graal_bin=$(cygpath -u "$graal_bin"); fi
+export JAVA_HOME=$GRAALVM_HOME PATH=$graal_bin:$PATH
 # CompilationExpirationPeriod: three times the default, the builder timed out compiling one method on a busy runner
 export NATIVE_IMAGE_OPTIONS="-J-Xmx$XMX -H:CompilationExpirationPeriod=900 $CORE_LINK${NATIVE_IMAGE_OPTIONS:+ $NATIVE_IMAGE_OPTIONS}"
 echo "building libarcadedb_core.$EXT (log: $OUT/build.log)"
@@ -74,5 +91,12 @@ grep -a -E -q 'PriorityForceInline.*native-image\.properties' "$OUT/build.log" |
 cp "$ROOT/target/libarcadedb_core.$EXT" "$OUT/"
 
 # 3. the shim library, linked against the core
-cc -shared -o "$OUT/libarcadedb.$EXT" "$ROOT/target/shim.o" -L"$OUT" -larcadedb_core "${SHIM_LINK[@]}"
+if [ "$EXT" = dll ]; then
+  cp "$ROOT/target/libarcadedb_core.lib" "$OUT/"
+  "$ROOT/scripts/gen-def.sh" "$ROOT/include/arcadedb.h" > "$ROOT/target/libarcadedb.def"
+  MSYS2_ARG_CONV_EXCL='*' cl -nologo -LD -MD "$ROOT_WIN/target/shim.obj" -Fe"$OUT_WIN/libarcadedb.dll" -link \
+    -DEF:"$ROOT_WIN/target/libarcadedb.def" -IMPLIB:"$OUT_WIN/libarcadedb.lib" "$OUT_WIN/libarcadedb_core.lib"
+else
+  cc -shared -o "$OUT/libarcadedb.$EXT" "$ROOT/target/shim.o" -L"$OUT" -larcadedb_core "${SHIM_LINK[@]}"
+fi
 echo "built $OUT/libarcadedb.$EXT and $OUT/libarcadedb_core.$EXT"

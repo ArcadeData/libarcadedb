@@ -8,10 +8,15 @@
 #define _POSIX_C_SOURCE 200809L
 #include "arcadedb.h"
 
-#include <pthread.h>
 #include <stdatomic.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _WIN32
+#include <windows.h>
+#define strdup _strdup
+#else
+#include <pthread.h>
+#endif
 
 /* ---- the GraalVM isolate API this shim uses (from graal_isolate.h, opaque here) ---- */
 typedef struct graal_isolate_t graal_isolate_t;
@@ -88,7 +93,6 @@ int arcadedb__raw_params_put_map(T *t, arcadedb_params p, const char *name, arca
 
 /* ---- isolate management ---- */
 
-static pthread_once_t isolate_once = PTHREAD_ONCE_INIT;
 static graal_isolate_t *isolate = NULL;
 static int isolate_failed = 0;
 static atomic_int started = 0;   /* set by the first call that needs the isolate */
@@ -102,12 +106,35 @@ static void create_isolate(void) {
   }
 }
 
+/* Runs create_isolate once per process, however many threads get here first. */
+#ifdef _WIN32
+static INIT_ONCE isolate_once = INIT_ONCE_STATIC_INIT;
+
+static BOOL CALLBACK create_isolate_once(PINIT_ONCE once, PVOID parameter, PVOID *context) {
+  (void) once;
+  (void) parameter;
+  (void) context;
+  create_isolate();
+  return TRUE;
+}
+
+static void ensure_isolate(void) {
+  InitOnceExecuteOnce(&isolate_once, create_isolate_once, NULL, NULL);
+}
+#else
+static pthread_once_t isolate_once = PTHREAD_ONCE_INIT;
+
+static void ensure_isolate(void) {
+  pthread_once(&isolate_once, create_isolate);
+}
+#endif
+
 /* The calling thread's isolate thread, attaching it when needed; NULL when the library is shut down or unusable. */
 static T *current(void) {
   if (atomic_load(&shut_down))
     return NULL;
   atomic_store(&started, 1);
-  pthread_once(&isolate_once, create_isolate);
+  ensure_isolate();
   if (isolate_failed)
     return NULL;
   T *t = graal_get_current_thread(isolate);
@@ -172,7 +199,7 @@ void arcadedb_shutdown(void) {
   /* the isolate was never asked for: nothing to close, and no reason to create one just to tear it down */
   if (!atomic_load(&started))
     return;
-  pthread_once(&isolate_once, create_isolate);
+  ensure_isolate();
   if (isolate_failed)
     return;
   T *t = graal_get_current_thread(isolate);
@@ -187,7 +214,7 @@ void arcadedb_shutdown(void) {
 void arcadedb_thread_release(void) {
   if (atomic_load(&shut_down) || !atomic_load(&started))
     return;
-  pthread_once(&isolate_once, create_isolate);
+  ensure_isolate();
   if (isolate_failed)
     return;
   T *t = graal_get_current_thread(isolate);

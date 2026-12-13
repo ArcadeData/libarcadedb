@@ -16,6 +16,8 @@ scripts/check-exports.sh                         # every function of the header 
 scripts/run-c-smoke.sh                           # C smoke test against target/lib
 ```
 
+On Windows run these in Git Bash from an x64 Visual Studio developer environment, which provides `cl`.
+
 `scripts/build-native.sh [OUTDIR] [maven arguments]` passes extra arguments to Maven (for example
 `-Darcadedb.version=26.12.1-SNAPSHOT`); `XMX` sets the builder heap (default `14g`; 8g ran out of memory with 12 compiler threads) and `NATIVE_IMAGE_OPTIONS` is passed on.
 
@@ -26,12 +28,13 @@ Each release is built on an ArcadeDB engine release and carries its version: lib
 
 | Asset | Contents |
 |---|---|
-| `libarcadedb-<version>-linux-x86_64.tar.gz`, `libarcadedb-<version>-linux-aarch64.tar.gz`, `libarcadedb-<version>-macos-arm64.tar.gz` | `lib/` (both libraries), `include/arcadedb.h`, `LICENSE`, `NOTICE`, the SBOM |
+| `libarcadedb-<version>-linux-x86_64.tar.gz`, `libarcadedb-<version>-linux-aarch64.tar.gz`, `libarcadedb-<version>-macos-arm64.tar.gz`, `libarcadedb-<version>-windows-x86_64.zip` | `lib/` (both libraries; on Windows `bin/` holds the two DLLs and `lib/` the import library), `include/arcadedb.h`, `LICENSE`, `NOTICE`, the SBOM |
 | `libarcadedb-<version>.cdx.json` | CycloneDX SBOM: the engine and every Java dependency compiled into the native image |
 | `SHA256SUMS` | SHA-256 of every other asset (`sha256sum -c SHA256SUMS`) |
 
 The Linux libraries need glibc 2.34 or newer (Ubuntu 22.04, RHEL 9). The arm64 image is built for 64K memory pages so
 that it also loads on 4K kernels; only 4K kernels are tested.
+The Windows DLLs need the Microsoft Visual C++ Redistributable (x64).
 
 To cut a release once upstream has tagged one: Actions → Release → Run workflow on `main`, with the upstream tag (empty
 means the latest upstream release). The workflow checks that the upstream release exists, that `arcadedb-engine` is on
@@ -51,6 +54,9 @@ The build produces two libraries in `target/lib`; ship and load them together, f
 |---|---|
 | `libarcadedb.{so,dylib}` | The public `arcadedb_*` API (`src/main/c/shim.c`). Link against this one (`-larcadedb`). |
 | `libarcadedb_core.{so,dylib}` | The GraalVM native image: the engine and the internal `arcadedb__raw_*` entry points. |
+
+On Windows the files are `libarcadedb.dll`, `libarcadedb_core.dll` and the import library `libarcadedb.lib` (link against
+it). Windows has no rpath: keep both DLLs next to your program, or in a directory on `PATH`.
 
 The shim hides the GraalVM isolate: it creates one isolate per process on first use and attaches each calling thread.
 Design spec section 5.3 prefers linking the shim into the image itself, as one library. That route is not available:

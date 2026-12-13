@@ -33,6 +33,18 @@ touch "$TMP/armlib/libarcadedb.so" "$TMP/armlib/libarcadedb_core.so"
 out=$(PATH="$TMP/bin:$PATH" bash "$ROOT/scripts/package-release.sh" "$V" "$TMP/armlib" "$TMP/libarcadedb-$V.cdx.json" "$TMP/arm" 2>&1)
 [ "$out" = "$TMP/arm/libarcadedb-$V-linux-aarch64.tar.gz" ] && pass arm64_name || fail arm64_name "printed '$out'"
 
+# the Windows zip, from any test host: DLLs in bin/, the shim's import library in lib/
+printf '#!/bin/sh\necho "MINGW64_NT-10.0-26100 x86_64"\n' > "$TMP/bin/uname"
+mkdir -p "$TMP/winlib"
+touch "$TMP/winlib/libarcadedb.dll" "$TMP/winlib/libarcadedb_core.dll" "$TMP/winlib/libarcadedb.lib" "$TMP/winlib/libarcadedb_core.lib"
+W=libarcadedb-$V-windows-x86_64
+out=$(PATH="$TMP/bin:$PATH" bash "$ROOT/scripts/package-release.sh" "$V" "$TMP/winlib" "$TMP/libarcadedb-$V.cdx.json" "$TMP/win" 2>&1)
+[ "$out" = "$TMP/win/$W.zip" ] && pass windows_name || fail windows_name "printed '$out'"
+want=$(printf '%s\n' "$W/LICENSE" "$W/NOTICE" "$W/bin/libarcadedb.dll" "$W/bin/libarcadedb_core.dll" "$W/include/arcadedb.h" \
+  "$W/lib/libarcadedb.lib" "$W/libarcadedb-$V.cdx.json" | sort)
+got=$(unzip -Z1 "$TMP/win/$W.zip" 2> /dev/null | grep -v '/$' | sort)
+[ "$got" = "$want" ] && pass windows_layout || fail windows_layout "$(diff <(echo "$want") <(echo "$got"))"
+
 rm "$TMP/lib/libarcadedb_core.$EXT"
 err=$(bash "$ROOT/scripts/package-release.sh" "$V" "$TMP/lib" "$TMP/libarcadedb-$V.cdx.json" "$TMP/out2" 2>&1 > /dev/null); rc=$?
 [ "$rc" -eq 1 ] && grep -qF "missing libarcadedb_core" <<< "$err" && pass missing_core || fail missing_core "exit $rc: $err"

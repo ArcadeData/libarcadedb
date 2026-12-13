@@ -8,10 +8,17 @@ use std::path::PathBuf;
 fn main() {
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
     let libdir = manifest.join("../../target/lib");
-    let libdir = libdir.canonicalize().unwrap_or(libdir);
-    println!("cargo:rustc-link-search=native={}", libdir.display());
-    println!("cargo:rustc-link-lib=dylib=arcadedb");
-    println!("cargo:rustc-link-arg=-Wl,-rpath,{}", libdir.display());
+    if env::var("CARGO_CFG_TARGET_OS").unwrap() == "windows" {
+        // MSVC looks for <name>.lib, here libarcadedb.lib. No canonicalize(): link.exe rejects the \\?\ paths it returns.
+        // There is no rpath: the DLLs have to be on PATH.
+        println!("cargo:rustc-link-search=native={}", libdir.display());
+        println!("cargo:rustc-link-lib=dylib=libarcadedb");
+    } else {
+        let libdir = libdir.canonicalize().unwrap_or(libdir);
+        println!("cargo:rustc-link-search=native={}", libdir.display());
+        println!("cargo:rustc-link-lib=dylib=arcadedb");
+        println!("cargo:rustc-link-arg=-Wl,-rpath,{}", libdir.display());
+    }
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=../../include/arcadedb.h");
 }

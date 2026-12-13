@@ -3,38 +3,24 @@
 #define _DARWIN_C_SOURCE
 #define _DEFAULT_SOURCE
 #include "arcadedb.h"
-
-#include <pthread.h>
-#include <signal.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
+#include "portable.h"
 
 static int failures = 0;
 
 /* A worker that calls the library once and then stays alive and attached, never calling arcadedb_thread_release. */
-static pthread_mutex_t worker_lock = PTHREAD_MUTEX_INITIALIZER;
-static pthread_cond_t worker_cond = PTHREAD_COND_INITIALIZER;
+static ar_mutex_t worker_lock = AR_MUTEX_INIT;
+static ar_cond_t worker_cond = AR_COND_INIT;
 static int worker_called = 0;
 
 static void *attached_worker(void *arg) {
   (void) arg;
   arcadedb_params_free(arcadedb_params_new());
-  pthread_mutex_lock(&worker_lock);
+  ar_mutex_lock(&worker_lock);
   worker_called = 1;
-  pthread_cond_signal(&worker_cond);
-  pthread_mutex_unlock(&worker_lock);
-  for (;;)
-    pause();
+  ar_cond_signal(&worker_cond);
+  ar_mutex_unlock(&worker_lock);
+  ar_sleep_forever();
   return NULL;
-}
-
-static void shutdown_hung(int sig) {
-  (void) sig;
-  static const char msg[] = "FAIL arcadedb_shutdown hung with another thread still attached\n";
-  write(1, msg, sizeof msg - 1);
-  _exit(1);
 }
 
 #define CHECK(cond, what)                                    \
@@ -134,14 +120,13 @@ static void *foreign_reader(void *arg) {
 }
 
 int main(void) {
-  setvbuf(stdout, NULL, _IOLBF, 0); /* keep every line when a hung shutdown ends the run with _exit */
+  setvbuf(stdout, NULL, AR_LINE_BUFFERED, 0); /* keep every line when a hung shutdown ends the run at once */
   char *err = NULL;
   CHECK(arcadedb_abi_version() == 1, "abi version is 1");
 
-  char tmpl[] = "/tmp/arcadedb-smoke-XXXXXX";
-  char *dir = mkdtemp(tmpl);
-  if (dir == NULL) {
-    perror("mkdtemp");
+  char dir[400];
+  if (ar_temp_dir(dir, sizeof dir, "arcadedb-smoke")) {
+    fprintf(stderr, "cannot create a temporary directory\n");
     return 2;
   }
   char path[512];
@@ -264,12 +249,12 @@ int main(void) {
     arcadedb_value row = 0;
     ok(arcadedb_result_next(r, &row, &err), "result_next for the foreign-thread check");
     struct foreign_call f = { row, r, 99 };
-    pthread_t foreign;
-    if (pthread_create(&foreign, NULL, foreign_reader, &f) != 0) {
-      perror("pthread_create");
+    ar_thread_t foreign;
+    if (ar_thread_start(&foreign, foreign_reader, &f)) {
+      fprintf(stderr, "cannot start a thread\n");
       return 2;
     }
-    pthread_join(foreign, NULL);
+    ar_thread_join(foreign);
     CHECK(f.kind == -1, "value_kind from another thread fails");
     CHECK(arcadedb_value_kind(row) == ARCADEDB_KIND_MAP, "row still valid after result_close from another thread");
     ok(arcadedb_result_next(r, &row, &err), "result still open after result_close from another thread");
@@ -328,21 +313,31 @@ int main(void) {
   arcadedb_thread_release();
   CHECK(arcadedb_abi_version() == 1, "a released thread re-attaches on its next call");
 
-  pthread_t worker;
-  if (pthread_create(&worker, NULL, attached_worker, NULL) != 0) {
-    perror("pthread_create");
+  /* a path is UTF-8: the directory on disk carries the same characters, whatever the system's code page */
+  char intl[500];
+  snprintf(intl, sizeof intl, "%s/Jos\xC3\xA9 with spaces", dir);
+  arcadedb_database intl_db = 0;
+  err = NULL;
+  if (ok(arcadedb_database_open(intl, ARCADEDB_OPEN_CREATE, &intl_db, &err), "database_open in a non-ASCII path with spaces")) {
+    CHECK(ar_is_dir(intl), "the database directory has its UTF-8 name");
+    err = NULL;
+    ok(arcadedb_database_close(intl_db, &err), "close the non-ASCII database");
+  }
+
+  ar_thread_t worker;
+  if (ar_thread_start(&worker, attached_worker, NULL)) {
+    fprintf(stderr, "cannot start a thread\n");
     return 2;
   }
-  pthread_mutex_lock(&worker_lock);
+  ar_mutex_lock(&worker_lock);
   while (!worker_called)
-    pthread_cond_wait(&worker_cond, &worker_lock);
-  pthread_mutex_unlock(&worker_lock);
+    ar_cond_wait(&worker_cond, &worker_lock);
+  ar_mutex_unlock(&worker_lock);
 
   /* the worker is still attached: shutdown must detach it, not wait for it */
-  signal(SIGALRM, shutdown_hung);
-  alarm(60);
+  ar_watchdog(60, "FAIL arcadedb_shutdown hung with another thread still attached");
   arcadedb_shutdown();
-  alarm(0);
+  ar_watchdog_cancel();
   printf("ok   shutdown returned with another thread still attached\n");
   arcadedb_shutdown();
   printf("ok   shutdown twice\n");
@@ -354,10 +349,7 @@ int main(void) {
   CHECK(arcadedb_params_new() == 0, "params_new after shutdown returns 0");
   CHECK(arcadedb_value_kind(1) == -1, "value_kind after shutdown returns -1");
 
-  char cmd[600];
-  snprintf(cmd, sizeof cmd, "rm -rf '%s'", dir);
-  if (system(cmd) != 0)
-    printf("warn could not remove %s\n", dir);
+  ar_remove_dir(dir);
 
   if (failures != 0) {
     printf("%d check(s) failed\n", failures);
