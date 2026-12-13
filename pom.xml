@@ -81,7 +81,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.6.1</version>
+        <version>3.7.0</version>
       </plugin>
       <!--
         SBOM of what native-image compiles into libarcadedb_core: the compile and runtime dependencies (the engine and its
@@ -124,7 +124,7 @@
           <plugin>
             <groupId>org.graalvm.buildtools</groupId>
             <artifactId>native-maven-plugin</artifactId>
-            <version>1.1.20</version>
+            <version>1.1.21</version>
             <executions>
               <execution>
                 <id>build-native</id>
