@@ -4,12 +4,12 @@
 #define _DARWIN_C_SOURCE
 #define _DEFAULT_SOURCE
 #include "arcadedb.h"
+#include "portable.h"
 
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
 static int failures = 0;
 
@@ -234,17 +234,17 @@ static int same_rid(const int32_t b1, const int64_t p1, const int32_t b2, const 
 
 int main(void) {
   char *err = NULL;
-  char dir[] = "/tmp/libarcadedb-c-demo-XXXXXX";
+  char dir[400];
 
   printf("1. ABI version\n");
   CHECK(arcadedb_abi_version() == 1, "arcadedb_abi_version() == 1");
 
   printf("2. Open a database and a session\n");
-  if (mkdtemp(dir) == NULL) {
-    perror("mkdtemp");
+  if (ar_temp_dir(dir, sizeof dir, "libarcadedb-c-demo")) {
+    fprintf(stderr, "cannot create a temporary directory\n");
     return 1;
   }
-  char path[256];
+  char path[512];
   snprintf(path, sizeof path, "%s/demo-db", dir);
   arcadedb_database db = 0;
   arcadedb_session s = 0;
@@ -390,10 +390,7 @@ int main(void) {
   MUST(arcadedb_database_close(db, &err), "database close");
   arcadedb_shutdown();
 
-  char cmd[300];
-  snprintf(cmd, sizeof cmd, "rm -rf '%s'", dir);
-  if (system(cmd) != 0)
-    printf("  note: could not remove %s\n", dir);
+  ar_remove_dir(dir);
 
   if (failures != 0) {
     printf("FAILED: %d check(s)\n", failures);

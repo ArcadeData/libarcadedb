@@ -1,6 +1,6 @@
 name: Nightly
 
-# The native library on Linux x64, Linux arm64 and macOS arm64, against the released engine and the engine snapshot.
+# The native library on Linux x64, Linux arm64, macOS arm64 and Windows x64, against the released engine and the engine snapshot.
 # "release" is the engine version pinned in pom.xml (the release workflow moves it); the snapshot entry is updated by hand.
 on:
   schedule:
@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-15]
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-15, windows-latest]
         engine: ["release", "26.12.1-SNAPSHOT"]
     defaults:
       run:

@@ -6,7 +6,9 @@ package main
 
 /*
 #cgo CFLAGS: -I${SRCDIR}/include
-#cgo LDFLAGS: -L${SRCDIR}/../../target/lib -larcadedb -Wl,-rpath,${SRCDIR}/../../target/lib
+#cgo !windows LDFLAGS: -L${SRCDIR}/../../target/lib -larcadedb -Wl,-rpath,${SRCDIR}/../../target/lib
+// MinGW links the DLL directly; Windows has no rpath, so the DLLs have to be on PATH
+#cgo windows LDFLAGS: -L${SRCDIR}/../../target/lib -larcadedb
 #include <stdlib.h>
 #include "arcadedb.h"
 */

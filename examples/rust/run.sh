@@ -9,5 +9,8 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
   exit 1
 }
 "$ROOT/scripts/check-rust-ffi.sh"
+case "$(uname -s)" in
+  MINGW* | MSYS*) export PATH="$ROOT/target/lib:$PATH" ;;
+esac
 cd "$ROOT/examples/rust"
 cargo run --release
