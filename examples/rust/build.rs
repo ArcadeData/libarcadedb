@@ -7,7 +7,9 @@ use std::path::PathBuf;
 // DYLD_LIBRARY_PATH / LD_LIBRARY_PATH (macOS SIP strips the former).
 fn main() {
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
-    let libdir = manifest.join("../../target/lib");
+    // ARCADEDB_LIB_DIR: the lib/ directory of an unpacked release
+    let libdir = env::var("ARCADEDB_LIB_DIR").map(PathBuf::from).unwrap_or_else(|_| manifest.join("../../target/lib"));
+    println!("cargo:rerun-if-env-changed=ARCADEDB_LIB_DIR");
     if env::var("CARGO_CFG_TARGET_OS").unwrap() == "windows" {
         // MSVC looks for <name>.lib, here libarcadedb.lib. No canonicalize(): link.exe rejects the \\?\ paths it returns.
         // There is no rpath: the DLLs have to be on PATH.

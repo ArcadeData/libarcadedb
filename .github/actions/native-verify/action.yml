@@ -142,3 +142,21 @@ runs:
     - name: Rust demo
       shell: bash
       run: examples/rust/run.sh
+
+    # what a user does with a download: the demos link and load the unpacked libraries, with the built ones out of the way
+    - name: Demos against the packaged release
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p target/unpacked
+        if [ "$RUNNER_OS" = Windows ]; then
+          7z x -bd -bso0 -otarget/unpacked target/package/*.zip
+        else
+          tar -xzf target/package/*.tar.gz -C target/unpacked
+        fi
+        lib=$(echo target/unpacked/libarcadedb-*/lib)
+        mv target/lib target/lib.built
+        examples/c/run.sh "$lib"
+        examples/go/run.sh "$lib"
+        examples/rust/run.sh "$lib"
+        mv target/lib.built target/lib

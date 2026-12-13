@@ -5,6 +5,9 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    ignore:
+      # moves with the GraalVM distribution that setup-graalvm downloads, by hand (tests/release/test-graalvm-version.sh)
+      - dependency-name: "org.graalvm.sdk:nativeimage"
     groups:
       maven-dependencies:
         update-types: ["minor", "patch"]
