@@ -11,20 +11,20 @@ The API and its ownership, threading, error and shutdown contracts are in [`incl
 ## Quickstart
 
 Download a release, then compile and run the C demo against it. No JVM and no build of the engine are needed.
-Release 26.12.1 has Linux x86_64 and macOS arm64 only; Linux arm64 and Windows come with the next release.
+Linux arm64 and Windows archives start with the release after 26.12.1.
 
 Linux and macOS:
 
 ```bash
-VERSION=26.12.1
+VERSION=$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/ArcadeData/libarcadedb/releases/latest | sed 's|.*/||')
 PLATFORM=linux-x86_64   # or linux-aarch64, macos-arm64
 BASE=https://github.com/ArcadeData/libarcadedb/releases/download/$VERSION
 curl -fLO "$BASE/libarcadedb-$VERSION-$PLATFORM.tar.gz"
 curl -fLO "$BASE/SHA256SUMS"
-shasum -a 256 --ignore-missing -c SHA256SUMS   # or: sha256sum --ignore-missing -c SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS   # on macOS: shasum -a 256 --ignore-missing -c SHA256SUMS
 tar -xzf "libarcadedb-$VERSION-$PLATFORM.tar.gz"
 
-git clone --depth 1 https://github.com/ArcadeData/libarcadedb.git
+git clone --depth 1 --branch "$VERSION" https://github.com/ArcadeData/libarcadedb.git
 DIR=$PWD/libarcadedb-$VERSION-$PLATFORM
 cc -std=c11 -I"$DIR/include" libarcadedb/examples/c/demo.c -L"$DIR/lib" -larcadedb -pthread -Wl,-rpath,"$DIR/lib" -o demo
 ./demo
@@ -33,13 +33,17 @@ cc -std=c11 -I"$DIR/include" libarcadedb/examples/c/demo.c -L"$DIR/lib" -larcade
 On macOS an archive downloaded with a browser is quarantined, and the libraries are not notarized. Remove the quarantine
 from the unpacked directory: `xattr -dr com.apple.quarantine libarcadedb-<version>-macos-arm64`.
 
-Windows, in an "x64 Native Tools Command Prompt" of Visual Studio:
+Windows, in an "x64 Native Tools Command Prompt" of Visual Studio. Replace `X.Y.Z` with the version on the
+[latest release](https://github.com/ArcadeData/libarcadedb/releases/latest), and check that the two hashes printed match:
 
 ```bat
-set VERSION=<a release with a Windows archive>
+set VERSION=X.Y.Z
 curl -fLO https://github.com/ArcadeData/libarcadedb/releases/download/%VERSION%/libarcadedb-%VERSION%-windows-x86_64.zip
+curl -fLO https://github.com/ArcadeData/libarcadedb/releases/download/%VERSION%/SHA256SUMS
+certutil -hashfile libarcadedb-%VERSION%-windows-x86_64.zip SHA256
+findstr windows-x86_64.zip SHA256SUMS
 tar -xf libarcadedb-%VERSION%-windows-x86_64.zip
-git clone --depth 1 https://github.com/ArcadeData/libarcadedb.git
+git clone --depth 1 --branch %VERSION% https://github.com/ArcadeData/libarcadedb.git
 set DIR=%CD%\libarcadedb-%VERSION%-windows-x86_64
 cl -std:c11 -MD -D_CRT_SECURE_NO_WARNINGS -I"%DIR%\include" libarcadedb\examples\c\demo.c -link "%DIR%\lib\libarcadedb.lib"
 set PATH=%DIR%\bin;%PATH%
@@ -52,7 +56,7 @@ Go and Rust: see [`examples/`](examples/README.md).
 
 | Platform | Release archive | Needs |
 |---|---|---|
-| Linux x86_64 | `linux-x86_64.tar.gz` | glibc 2.34 or newer; an x86-64-v3 CPU (AVX2) |
+| Linux x86_64 | `linux-x86_64.tar.gz` | glibc 2.34 or newer (Ubuntu 22.04, RHEL 9); an x86-64-v3 CPU (AVX2) |
 | Linux arm64 | `linux-aarch64.tar.gz` | glibc 2.34 or newer; an ARMv8.1-A CPU (a Raspberry Pi 4 is likely too old) |
 | macOS arm64 | `macos-arm64.tar.gz` | macOS 15.0 or newer |
 | Windows x64 | `windows-x86_64.zip` | an x86-64-v3 CPU (AVX2); the latest Microsoft Visual C++ v14 Redistributable (x64) |
@@ -87,7 +91,7 @@ Each release is built on an ArcadeDB engine release and carries its version: lib
 |---|---|
 | `libarcadedb-<version>-linux-x86_64.tar.gz`, `libarcadedb-<version>-linux-aarch64.tar.gz`, `libarcadedb-<version>-macos-arm64.tar.gz`, `libarcadedb-<version>-windows-x86_64.zip` | `lib/` (both libraries; on Windows `bin/` holds the two DLLs and `lib/` the import library), `include/arcadedb.h`, `LICENSE`, `NOTICE`, the SBOM |
 | `libarcadedb-<version>.cdx.json` | CycloneDX SBOM: the engine and every Java dependency compiled into the native image |
-| `SHA256SUMS` | SHA-256 of every other asset (`sha256sum -c SHA256SUMS`) |
+| `SHA256SUMS` | SHA-256 of every other asset (`sha256sum --ignore-missing -c SHA256SUMS`) |
 
 To cut a release once upstream has tagged one: Actions → Release → Run workflow on `main`, with the upstream tag (empty
 means the latest upstream release). The workflow checks that the upstream release exists, that `arcadedb-engine` is on

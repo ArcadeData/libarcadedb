@@ -4,7 +4,7 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: "A security vulnerability? Do not report it here: see SECURITY.md."
+      value: "A security vulnerability? Do not report it here: see https://github.com/ArcadeData/libarcadedb/security/policy"
   - type: input
     id: version
     attributes:
