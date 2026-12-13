@@ -101,6 +101,14 @@ runs:
         path: target/lib/build.log*
         if-no-files-found: ignore
 
+    # the release workflow packages the same way; without this a platform's packaging would first run at a release
+    - name: Package the build
+      shell: bash
+      run: |
+        set -euo pipefail
+        archive=$(scripts/package-release.sh 0.0.0-ci target/lib target/libarcadedb-*.cdx.json target/package)
+        ls -l "$archive"
+
     - name: Check the exported symbols
       shell: bash
       run: scripts/check-exports.sh
