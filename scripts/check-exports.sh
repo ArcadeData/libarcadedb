@@ -10,6 +10,7 @@ HEADER=$ROOT/include/arcadedb.h
 case "$(uname -s)" in
   Darwin) LIB=$LIBDIR/libarcadedb.dylib ;;
   Linux) LIB=$LIBDIR/libarcadedb.so ;;
+  MINGW* | MSYS*) LIB=$LIBDIR/libarcadedb.dll ;;
   *)
     echo "unsupported platform $(uname -s)" >&2
     exit 1
@@ -31,6 +32,8 @@ fi
 case "$(uname -s)" in
   Darwin) EXPORTED=$(nm -gU "$LIB" | awk '{print $3}' | sed 's/^_//' | sort -u) ;;
   Linux) EXPORTED=$(nm -D --defined-only "$LIB" | awk '{print $3}' | sort -u) ;;
+  # the name is the last column of an export line; dumpbin ends its lines with CR
+  *) EXPORTED=$(MSYS2_ARG_CONV_EXCL='*' dumpbin -exports "$(cygpath -m "$LIB")" | tr -d '\r' | awk '$NF ~ /^arcadedb_/ {print $NF}' | sort -u) ;;
 esac
 
 MISSING=$(comm -23 <(printf '%s\n' "$DECLARED") <(printf '%s\n' "$EXPORTED"))

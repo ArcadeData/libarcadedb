@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Packages the libraries of this platform into OUTDIR/libarcadedb-VERSION-PLATFORM.tar.gz and prints its path.
+# Packages the libraries of this platform into OUTDIR/libarcadedb-VERSION-PLATFORM.tar.gz (.zip on Windows) and prints its path.
 # The archive holds one directory, libarcadedb-VERSION-PLATFORM/, with lib/ (libarcadedb and libarcadedb_core),
-# include/arcadedb.h, LICENSE, NOTICE and the SBOM.
+# include/arcadedb.h, LICENSE, NOTICE and the SBOM. On Windows the two DLLs are in bin/ and lib/ holds the import library.
 #
 # Usage: scripts/package-release.sh VERSION LIBDIR SBOM OUTDIR
 set -euo pipefail
@@ -18,7 +18,8 @@ case "$(uname -sm)" in
   "Linux x86_64") ext=so; platform=linux-x86_64 ;;
   "Linux aarch64") ext=so; platform=linux-aarch64 ;;
   "Darwin arm64") ext=dylib; platform=macos-arm64 ;;
-  *) die "unsupported platform $(uname -sm): Linux x86_64, Linux aarch64 and macOS arm64 only" ;;
+  MINGW*" x86_64" | MSYS*" x86_64") ext=dll; platform=windows-x86_64 ;;
+  *) die "unsupported platform $(uname -sm): Linux x86_64, Linux aarch64 macOS arm64 and Windows x86_64 only" ;;
 esac
 
 for lib in libarcadedb libarcadedb_core; do
@@ -30,11 +31,29 @@ name=libarcadedb-$version-$platform
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/$name/lib" "$stage/$name/include" "$outdir"
-cp "$libdir/libarcadedb.$ext" "$libdir/libarcadedb_core.$ext" "$stage/$name/lib/"
+if [ "$ext" = dll ]; then
+  [ -f "$libdir/libarcadedb.lib" ] || die "missing libarcadedb.lib in $libdir"
+  mkdir -p "$stage/$name/bin"
+  cp "$libdir/libarcadedb.dll" "$libdir/libarcadedb_core.dll" "$stage/$name/bin/"
+  cp "$libdir/libarcadedb.lib" "$stage/$name/lib/"
+else
+  cp "$libdir/libarcadedb.$ext" "$libdir/libarcadedb_core.$ext" "$stage/$name/lib/"
+fi
 cp "$ROOT/include/arcadedb.h" "$stage/$name/include/"
 cp "$ROOT/LICENSE" "$ROOT/NOTICE" "$sbom" "$stage/$name/"
 
 outdir=$(cd "$outdir" && pwd)
-# no macOS extended attributes (._ files) in the archive
-COPYFILE_DISABLE=1 tar -czf "$outdir/$name.tar.gz" -C "$stage" "$name"
-echo "$outdir/$name.tar.gz"
+if [ "$ext" = dll ]; then
+  archive=$outdir/$name.zip
+  # 7z on the Windows runner, zip elsewhere
+  if command -v 7z > /dev/null; then
+    (cd "$stage" && 7z a -tzip -bd -bso0 "$archive" "$name")
+  else
+    (cd "$stage" && zip -q -r "$archive" "$name")
+  fi
+else
+  archive=$outdir/$name.tar.gz
+  # no macOS extended attributes (._ files) in the archive
+  COPYFILE_DISABLE=1 tar -czf "$archive" -C "$stage" "$name"
+fi
+echo "$archive"
