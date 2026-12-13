@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /*
  * The few operating system calls the C smoke test and the C demo need, on POSIX and on Windows: threads, a temporary
- * directory and a watchdog. Define nothing before including it; it sets its own feature macros.
+ * directory and a watchdog. On POSIX the program defines _DEFAULT_SOURCE and _DARWIN_C_SOURCE before its first include.
  */
 #ifndef ARCADEDB_PORTABLE_H
 #define ARCADEDB_PORTABLE_H

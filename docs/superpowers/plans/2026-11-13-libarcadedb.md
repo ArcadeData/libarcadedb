@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-11-13-libarcadedb-design.md`
 
-**Reference build (read, never depend on):** `/Users/frank/projects/arcade/arcadedb-python/native` (`pom.xml`, `src/main/resources/META-INF/native-image/org.humemai/arcadedb-native-lib/native-image.properties`, substitutions under `src/main/java`).
+**Reference build (read, never depend on):** `ArcadeData/arcadedb-python`, `native/` (`pom.xml`, `src/main/resources/META-INF/native-image/org.humemai/arcadedb-native-lib/native-image.properties`, substitutions under `src/main/java`).
 
 ## Global Constraints
 

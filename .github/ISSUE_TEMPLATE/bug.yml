@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in the library, its header, the release archives or the examples does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "A security vulnerability? Do not report it here: see SECURITY.md."
+  - type: input
+    id: version
+    attributes:
+      label: libarcadedb version
+      placeholder: "26.12.1, or the commit you built"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Linux x86_64, Linux arm64, macOS arm64, Windows x64, Other]
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Host language and version
+      placeholder: "C (gcc 13), Go 1.26, Rust 1.90, Python ctypes, ..."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How to reproduce
+      description: The calls or a small program, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error JSON, output or crash log
+      render: shell

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/ArcadeData/libarcadedb/security/advisories/new
+    about: Report it privately, not as an issue.
+  - name: ArcadeDB engine
+    url: https://github.com/ArcadeData/arcadedb/issues
+    about: Bugs in SQL, openCypher or storage belong to the engine.
