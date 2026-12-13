@@ -19,7 +19,7 @@ case "$(uname -sm)" in
   "Linux aarch64") ext=so; platform=linux-aarch64 ;;
   "Darwin arm64") ext=dylib; platform=macos-arm64 ;;
   MINGW*" x86_64" | MSYS*" x86_64") ext=dll; platform=windows-x86_64 ;;
-  *) die "unsupported platform $(uname -sm): Linux x86_64, Linux aarch64 macOS arm64 and Windows x86_64 only" ;;
+  *) die "unsupported platform $(uname -sm): Linux x86_64, Linux aarch64, macOS arm64 and Windows x86_64 only" ;;
 esac
 
 for lib in libarcadedb libarcadedb_core; do

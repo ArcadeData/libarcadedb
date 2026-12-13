@@ -3,7 +3,7 @@ name: Release
 
 # Publishes a GitHub Release of libarcadedb built on an ArcadeDB engine release. The release version is the engine version
 # (libarcadedb 26.12.1 is built on arcadedb-engine 26.12.1) and the tag is bare, as upstream's. Nothing is pushed until the
-# build and every check pass on both platforms; dry_run stops before the publish job.
+# build and every check pass on every platform; dry_run stops before the publish job.
 on:
   workflow_dispatch:
     inputs:

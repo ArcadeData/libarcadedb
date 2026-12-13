@@ -18,7 +18,10 @@ case "$(uname -s)" in
       -link "$(cygpath -m "$LIBDIR/libarcadedb.lib")"
     if [ "${LEAK_CHECK:-0}" = 1 ]; then echo "no leak check on Windows: running the demo without one" >&2; fi
     cd "$OUT"
-    PATH="$LIBDIR:$PATH" exec "$OUT/demo.exe"
+    # a release has the DLLs in bin/, beside lib/
+    DLLDIR=$LIBDIR
+    if [ -f "$LIBDIR/../bin/libarcadedb.dll" ]; then DLLDIR=$(cd "$LIBDIR/../bin" && pwd); fi
+    PATH="$DLLDIR:$PATH" exec "$OUT/demo.exe"
     ;;
 esac
 cc -std=c11 -Wall -Werror -I"$ROOT/include" "$ROOT/examples/c/demo.c" -L"$LIBDIR" -larcadedb -pthread -Wl,-rpath,"$LIBDIR" -o "$OUT/demo"
