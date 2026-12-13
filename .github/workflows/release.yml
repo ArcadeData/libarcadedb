@@ -56,7 +56,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-15]
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-15]
     defaults:
       run:
         shell: bash
@@ -79,8 +79,8 @@ jobs:
           set -euo pipefail
           sbom="target/libarcadedb-$VERSION.cdx.json"
           scripts/package-release.sh "$VERSION" target/lib "$sbom" dist
-          # the SBOM is the same on both platforms: attach it once, from the Linux leg
-          if [ "$RUNNER_OS" = Linux ]; then cp "$sbom" dist/; fi
+          # the SBOM is the same on every platform: attach it once, from the Linux x64 leg
+          if [ "$RUNNER_OS-$RUNNER_ARCH" = Linux-X64 ]; then cp "$sbom" dist/; fi
           ls -l dist
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

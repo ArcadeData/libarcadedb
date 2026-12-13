@@ -10,8 +10,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  # only pull request runs supersede each other. Every other run gets its own group: in a shared one GitHub would cancel a
+  # pending run when a third arrives, and a cancelled run on main shows a red ci-ok on its commit.
+  group: ci-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   jvm:
@@ -36,85 +38,23 @@ jobs:
           done
           exit "$failed"
 
-  # The native shared library on Linux x64, with the export check, the C smoke test and the three demos.
-  # nightly.yml runs the same steps on Linux and macOS against the released and the snapshot engine.
+  # The native shared library on every released platform, with the export check, the C smoke test and the three demos.
+  # nightly.yml runs the same action against the released and the snapshot engine.
   native:
     needs: jvm
-    runs-on: ubuntu-latest
+    name: native / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 120
-    defaults:
-      run:
-        shell: bash
-    env:
-      # the builder heap: 10g of the runner's 16 GB and 3 compiler threads, with the swap below as headroom. 12g with a thread per
-      # core starved the runner until it lost its connection to GitHub ("The hosted runner lost communication with the server")
-      XMX: 10g
-      NATIVE_IMAGE_OPTIONS: -H:NumberOfThreads=3
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-15]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Add swap
-        run: |
-          set -euo pipefail
-          sudo fallocate -l 8G /swapfile.native
-          sudo chmod 600 /swapfile.native
-          sudo mkswap /swapfile.native
-          sudo swapon /swapfile.native
-          free -m
-
-      - name: Install valgrind
-        run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q valgrind zlib1g-dev
-
-      - uses: ./.github/actions/setup-graalvm
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - uses: ./.github/actions/native-verify
         with:
-          go-version-file: examples/go/go.mod
-          cache: false
-
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
-        with:
-          toolchain: stable
-
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.m2/repository
-          key: m2-native-${{ runner.os }}-${{ hashFiles('pom.xml') }}
-          restore-keys: m2-native-${{ runner.os }}-
-
-      - name: Build the native library
-        run: scripts/build-native.sh
-
-      - name: Upload the build log
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: native-build-log-linux
-          path: target/lib/build.log
-          if-no-files-found: ignore
-
-      - name: Check the exported symbols
-        run: scripts/check-exports.sh
-
-      - name: C smoke test
-        run: scripts/run-c-smoke.sh
-
-      - name: C demo
-        run: examples/c/run.sh
-
-      - name: C demo under valgrind
-        run: LEAK_CHECK=1 examples/c/run.sh
-
-      - name: Go demo
-        run: examples/go/run.sh
-
-      - name: Rust FFI declarations
-        run: scripts/check-rust-ffi.sh
-
-      - name: Rust demo
-        run: examples/rust/run.sh
+          build-log-name: native-build-log-${{ matrix.os }}
 
   # The one status check the main ruleset requires: it succeeds only when every job it needs succeeded.
   ci-ok:

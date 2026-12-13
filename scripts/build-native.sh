@@ -39,6 +39,10 @@ esac
 
 # 1. the shim object first: it does not depend on the image, so a C error fails fast
 mkdir -p "$ROOT/target"
+# arm64 Linux kernels use 4K or 64K memory pages; an image built for 64K loads on both
+if [ "$(uname -sm)" = "Linux aarch64" ]; then
+  NATIVE_IMAGE_OPTIONS="-H:PageSize=65536${NATIVE_IMAGE_OPTIONS:+ $NATIVE_IMAGE_OPTIONS}"
+fi
 cc -std=c11 -Wall -Wextra -Werror -c -fPIC -O2 -I"$ROOT/include" "$ROOT/src/main/c/shim.c" -o "$ROOT/target/shim.o"
 
 # 2. the native image (slow: tens of minutes)
@@ -56,6 +60,7 @@ build_image "$@" || built=$?
 if [ "$built" -ne 0 ] && grep -a -q CompilationAlarm "$OUT/build.log"; then
   cp "$OUT/build.log" "$OUT/build.log.first"
   echo "the compiler timed out, building once more (first log: $OUT/build.log.first)" >&2
+  if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::warning::native build retried after a compiler timeout"; fi
   built=0
   build_image "$@" || built=$?
 fi
