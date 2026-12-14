@@ -82,6 +82,73 @@ class StatementTest {
     assertThat(count(s, "Doc")).isZero();
   }
 
+  private static long[] intRows(final int... values) {
+    final long[] rows = new long[values.length];
+    for (int i = 0; i < values.length; i++) {
+      rows[i] = NativeLibApi.paramsNew();
+      NativeLibApi.putInt(rows[i], "id", values[i]);
+    }
+    return rows;
+  }
+
+  private static long docSession(final Path dir, final boolean unique) {
+    final long s = NativeLibApi.openSession(openDb(dir));
+    run(s, "sql", "CREATE DOCUMENT TYPE Doc");
+    if (unique) {
+      run(s, "sql", "CREATE PROPERTY Doc.id INTEGER");
+      run(s, "sql", "CREATE INDEX ON Doc (id) UNIQUE");
+    }
+    return s;
+  }
+
+  @Test
+  void commandBatchRunsOncePerParameterSet(@TempDir final Path dir) {
+    final long s = docSession(dir, false);
+    NativeLibApi.commandBatch(s, "sql", "INSERT INTO Doc SET id = :id", intRows(1, 2, 3));
+    assertThat(count(s, "Doc")).isEqualTo(3);
+    NativeLibApi.commandBatch(s, "sql", "INSERT INTO Doc SET id = 0", new long[0]);
+    assertThat(count(s, "Doc")).isEqualTo(3);
+    NativeLibApi.commandBatch(s, "sql", "INSERT INTO Doc SET id = 0", new long[] { 0, 0 });
+    assertThat(count(s, "Doc")).isEqualTo(5);
+  }
+
+  @Test
+  void failedImplicitCommandBatchChangesNothing(@TempDir final Path dir) {
+    final long s = docSession(dir, true);
+    final Throwable[] thrown = new Throwable[1];
+    assertThatThrownBy(() -> {
+      try {
+        NativeLibApi.commandBatch(s, "sql", "INSERT INTO Doc SET id = :id", intRows(1, 2, 1));
+      } catch (final RuntimeException e) {
+        thrown[0] = e;
+        throw e;
+      }
+    }).isInstanceOf(RuntimeException.class);
+    assertThat(category(thrown[0])).isEqualTo("DUPLICATED_KEY");
+    assertThat(count(s, "Doc")).isZero();
+  }
+
+  @Test
+  void commandBatchJoinsTheExplicitTransaction(@TempDir final Path dir) {
+    final long s = docSession(dir, false);
+    NativeLibApi.begin(s);
+    NativeLibApi.commandBatch(s, "sql", "INSERT INTO Doc SET id = :id", intRows(1, 2));
+    assertThat(count(s, "Doc")).isEqualTo(2);
+    NativeLibApi.rollback(s);
+    assertThat(count(s, "Doc")).isZero();
+  }
+
+  @Test
+  void commandBatchRejectsBadArguments(@TempDir final Path dir) {
+    final long s = docSession(dir, false);
+    assertThatThrownBy(() -> NativeLibApi.commandBatch(s, null, "SELECT 1", new long[0])).isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.commandBatch(s, "sql", null, new long[0])).isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.commandBatch(s, "sql", "SELECT 1", null)).isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.commandBatch(s, "sql", "SELECT 1", new long[] { 987654 }))
+        .isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.commandBatch(0, "sql", "SELECT 1", new long[0])).isInstanceOf(ArgumentException.class);
+  }
+
   @Test
   void queryInsideTransactionSeesUncommittedWrites(@TempDir final Path dir) {
     final long s = NativeLibApi.openSession(openDb(dir));

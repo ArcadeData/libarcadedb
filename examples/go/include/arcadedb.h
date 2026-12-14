@@ -166,6 +166,15 @@ arcadedb_status arcadedb_query(arcadedb_session s, const char *language, const c
 arcadedb_status arcadedb_command(arcadedb_session s, const char *language, const char *text, const arcadedb_params params,
                                  arcadedb_result *out, char **error_json);
 
+/* Runs one statement once per entry of params[0..count) and discards the results: the bulk form of arcadedb_command for
+ * loading rows. `params` is an array of `count` params roots (an entry may be 0 for a run without parameters); the
+ * roots stay caller-owned and may be freed afterwards. Outside an explicit transaction the whole batch is one
+ * implicit transaction: committed when every run succeeded, rolled back on the first failure, so a failed call
+ * changes nothing. Inside an explicit transaction the runs join it, and a failure leaves the earlier runs in it: the
+ * caller decides to roll back. count 0 does nothing; params may then be NULL. */
+arcadedb_status arcadedb_command_batch(arcadedb_session s, const char *language, const char *text, const arcadedb_params *params,
+                                       size_t count, char **error_json);
+
 /* ---- Results ----
  * A result is bound to its session and to the transaction it was created in: arcadedb_result_next from another
  * thread, after that transaction's commit or rollback, or after the session or database is closed fails with

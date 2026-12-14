@@ -124,6 +124,46 @@ public final class NativeLibApi {
     return register(s, new Cursor(s, rows));
   }
 
+  /**
+   * Runs one statement once per entry of {@code params} and discards the results. Outside an explicit transaction the
+   * whole batch is one implicit transaction: committed when every run succeeded, rolled back on the first failure.
+   * Inside an explicit transaction the runs join it, and a failure leaves the earlier runs in it for the caller to
+   * roll back. A handle of 0 runs the statement without parameters.
+   */
+  public static void commandBatch(final long session, final String language, final String text, final long[] params) {
+    final Session s = Handles.get(session, Session.class);
+    checkStatement(language, text);
+    if (params == null)
+      throw new ArgumentException("params is null");
+    s.checkUsable();
+    s.checkNoForeignTransaction();
+    final List<Map<String, Object>> batch = new ArrayList<>(params.length);
+    for (final long p : params)
+      batch.add(args(p));
+    final Database db = s.database();
+    final boolean implicit = !s.inTransaction();
+    if (implicit)
+      db.begin();
+    try {
+      for (final Map<String, Object> args : batch)
+        try (final ResultSet rs = db.command(language, text, args)) {
+          while (rs.hasNext())
+            rs.next();
+        }
+      if (implicit)
+        db.commit();
+    } catch (final Throwable t) {
+      if (implicit)
+        try {
+          if (db.isTransactionActive())
+            db.rollback();
+        } catch (final RuntimeException e) {
+          t.addSuppressed(e);
+        }
+      throw t;
+    }
+  }
+
   private static void checkStatement(final String language, final String text) {
     if (language == null)
       throw new ArgumentException("language is null");

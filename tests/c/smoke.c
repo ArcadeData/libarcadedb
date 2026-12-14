@@ -209,6 +209,29 @@ int main(void) {
   }
   arcadedb_params_free(p);
 
+  /* command_batch: one statement over three parameter sets, in one implicit transaction */
+  ok(arcadedb_command(s, "sql", "CREATE DOCUMENT TYPE B", 0, &r, &err), "CREATE DOCUMENT TYPE B");
+  arcadedb_result_close(r);
+  arcadedb_params rows[3];
+  for (int i = 0; i < 3; i++) {
+    rows[i] = arcadedb_params_new();
+    ok(arcadedb_params_put_int(rows[i], "n", i + 1, &err), "params_put_int n");
+  }
+  ok(arcadedb_command_batch(s, "sql", "INSERT INTO B SET n = :n", rows, 3, &err), "command_batch inserts 3 rows");
+  ok(arcadedb_command_batch(s, "sql", "INSERT INTO B SET n = 9", NULL, 0, &err), "command_batch with count 0 is a no-op");
+  EXPECT_ERROR(arcadedb_command_batch(s, "sql", "INSERT INTO B SET n = :n", NULL, 2, &err), "ARGUMENT",
+               "command_batch with NULL params and count 2 fails");
+  for (int i = 0; i < 3; i++)
+    arcadedb_params_free(rows[i]);
+  if (ok(arcadedb_query(s, "sql", "SELECT count(*) AS c FROM B", 0, &r, &err), "query count of B")) {
+    arcadedb_value row = 0;
+    int64_t n = 0;
+    ok(arcadedb_result_next(r, &row, &err), "result_next count row");
+    ok(arcadedb_value_int(arcadedb_value_map_get(row, "c"), &n, &err), "value_int c");
+    CHECK(n == 3, "command_batch stored 3 rows");
+    arcadedb_result_close(r);
+  }
+
   r = 0;
   err = NULL;
   EXPECT_ERROR(arcadedb_query(s, "sql", "SELEC", 0, &r, &err), "PARSING", "query SELEC fails");
