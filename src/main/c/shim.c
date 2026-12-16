@@ -44,6 +44,8 @@ int arcadedb__raw_query(T *t, arcadedb_session s, const char *language, const ch
                         arcadedb_result *out, char **error_json);
 int arcadedb__raw_command(T *t, arcadedb_session s, const char *language, const char *text, arcadedb_params params,
                           arcadedb_result *out, char **error_json);
+int arcadedb__raw_command_batch(T *t, arcadedb_session s, const char *language, const char *text, const arcadedb_params *params,
+                                size_t count, char **error_json);
 int arcadedb__raw_result_next(T *t, arcadedb_result r, arcadedb_value *row, char **error_json);
 void arcadedb__raw_result_close(T *t, arcadedb_result r);
 int arcadedb__raw_value_kind(T *t, arcadedb_value v);
@@ -264,6 +266,11 @@ arcadedb_status arcadedb_command(arcadedb_session s, const char *language, const
                                  arcadedb_result *out, char **error_json) {
   ZERO(out);
   STATUS_CALL(command, s, language, text, params, out, error_json);
+}
+
+arcadedb_status arcadedb_command_batch(arcadedb_session s, const char *language, const char *text, const arcadedb_params *params,
+                                       size_t count, char **error_json) {
+  STATUS_CALL(command_batch, s, language, text, params, count, error_json);
 }
 
 arcadedb_status arcadedb_result_next(arcadedb_result r, arcadedb_value *row, char **error_json) {

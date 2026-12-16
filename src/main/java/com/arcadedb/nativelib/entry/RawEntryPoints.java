@@ -185,6 +185,24 @@ final class RawEntryPoints {
     }
   }
 
+  @CEntryPoint(name = "arcadedb__raw_command_batch")
+  static int commandBatch(final IsolateThread thread, final long session, final CCharPointer language, final CCharPointer text,
+      final CLongPointer params, final UnsignedWord count, final CCharPointerPointer errorOut) {
+    try {
+      final int n = index(count);
+      if (n > 0 && params.isNull())
+        throw new ArgumentException("params is NULL");
+      final long[] handles = new long[n];
+      for (int i = 0; i < n; i++)
+        handles[i] = params.read(i);
+      NativeLibApi.commandBatch(session, CStrings.utf8(language), CStrings.utf8(text), handles);
+      return OK;
+    } catch (final Throwable t) {
+      CStrings.writeError(errorOut, t);
+      return ERROR;
+    }
+  }
+
   @CEntryPoint(name = "arcadedb__raw_result_next")
   static int resultNext(final IsolateThread thread, final long result, final CLongPointer row, final CCharPointerPointer errorOut) {
     try {

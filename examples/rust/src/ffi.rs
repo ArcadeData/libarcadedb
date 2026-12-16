@@ -73,6 +73,15 @@ extern "C" {
         error_json: *mut *mut c_char,
     ) -> Status;
 
+    pub fn arcadedb_command_batch(
+        s: Session,
+        language: *const c_char,
+        text: *const c_char,
+        params: *const Params,
+        count: usize,
+        error_json: *mut *mut c_char,
+    ) -> Status;
+
     pub fn arcadedb_result_next(r: QueryResult, row: *mut Value, error_json: *mut *mut c_char) -> Status;
     pub fn arcadedb_result_close(r: QueryResult);
 
