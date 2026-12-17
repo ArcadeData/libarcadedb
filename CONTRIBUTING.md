@@ -10,7 +10,7 @@ or the examples belongs here.
 
 ```bash
 mvn verify                                        # JVM build and tests (JDK 25)
-for t in tests/release/test-*.sh; do bash "$t"; done   # script tests; some need an authenticated gh
+failed=0; for t in tests/release/test-*.sh; do bash "$t" || failed=1; done; test $failed = 0   # script tests; some need an authenticated gh
 
 export GRAALVM_HOME=/path/to/graalvm-ce-25.4.4.1.1   # on macOS, the Contents/Home directory
 scripts/build-native.sh                           # the native library (tens of minutes)
