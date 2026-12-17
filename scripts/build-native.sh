@@ -88,11 +88,12 @@ if [ "$built" -ne 0 ]; then
 fi
 grep -a -E -q 'PriorityForceInline.*native-image\.properties' "$OUT/build.log" ||
   echo "warning: the build log does not show native-image.properties being picked up" >&2
-cp "$ROOT/target/libarcadedb_core.$EXT" "$OUT/"
+# with OUT=target the file is already in place, and cp refuses to copy a file onto itself
+if [ "$OUT" != "$ROOT/target" ]; then cp "$ROOT/target/libarcadedb_core.$EXT" "$OUT/"; fi
 
 # 3. the shim library, linked against the core
 if [ "$EXT" = dll ]; then
-  cp "$ROOT/target/libarcadedb_core.lib" "$OUT/"
+  if [ "$OUT" != "$ROOT/target" ]; then cp "$ROOT/target/libarcadedb_core.lib" "$OUT/"; fi
   "$ROOT/scripts/gen-def.sh" "$ROOT/include/arcadedb.h" > "$ROOT/target/libarcadedb.def"
   MSYS2_ARG_CONV_EXCL='*' cl -nologo -LD -MD "$ROOT_WIN/target/shim.obj" -Fe"$OUT_WIN/libarcadedb.dll" -link \
     -DEF:"$ROOT_WIN/target/libarcadedb.def" -IMPLIB:"$OUT_WIN/libarcadedb.lib" "$OUT_WIN/libarcadedb_core.lib"
