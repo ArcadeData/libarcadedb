@@ -75,7 +75,7 @@ final class RowScope {
         } catch (final RuntimeException e) {
           if (failure == null)
             failure = e;
-          else
+          else if (failure != e) // Throwable.addSuppressed rejects self-suppression
             failure.addSuppressed(e);
         }
       }
