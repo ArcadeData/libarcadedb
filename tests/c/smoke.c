@@ -104,6 +104,20 @@ static int first_string(const arcadedb_session s, const char *text, const arcade
   return rows;
 }
 
+/* Runs a query and reads the integer column of its first row; returns 1 on success. */
+static int first_int(const arcadedb_session s, const char *text, const char *column, int64_t *out) {
+  char *err = NULL;
+  arcadedb_result r = 0;
+  arcadedb_value row = 0;
+  *out = 0;
+  if (!ok(arcadedb_query(s, "sql", text, 0, &r, &err), text))
+    return 0;
+  const int good = ok(arcadedb_result_next(r, &row, &err), "result_next") && row != 0 &&
+                   ok(arcadedb_value_int(arcadedb_value_map_get(row, column), out, &err), "value_int");
+  arcadedb_result_close(r);
+  return good;
+}
+
 /* A thread that is not the session's: reads a row value and tries to close the result. */
 struct foreign_call {
   arcadedb_value  row;
@@ -299,6 +313,26 @@ int main(void) {
     CHECK(rows == 1 && strcmp(text, "three") == 0, "full-text SEARCH_INDEX finds the one matching article");
     arcadedb_params_free(p);
   }
+
+  /* a full-text index with a named analyzer: the engine instantiates it by class name */
+  if (run_sql(s, "CREATE DOCUMENT TYPE Art", 0) && run_sql(s, "CREATE PROPERTY Art.content STRING", 0) &&
+      run_sql(s, "CREATE INDEX ON Art (content) FULL_TEXT METADATA {\"analyzer\":\"org.apache.lucene.analysis.en.EnglishAnalyzer\"}",
+              0) &&
+      run_sql(s, "INSERT INTO Art SET content = 'Databases are running'", 0)) {
+    p = arcadedb_params_new();
+    ok(arcadedb_params_put_string(p, "q", "database", 8, &err), "params_put_string EnglishAnalyzer query");
+    const int rows = first_string(s, "SELECT content FROM Art WHERE SEARCH_INDEX('Art[content]', :q) = true", p, "content", text,
+                                  sizeof text);
+    CHECK(rows == 1 && strcmp(text, "Databases are running") == 0, "EnglishAnalyzer index stems and finds the article");
+    arcadedb_params_free(p);
+  }
+
+  /* the engine's math_* SQL functions call java.lang.Math reflectively */
+  int64_t n = 0;
+  if (first_int(s, "SELECT math_abs(-7) AS n", "n", &n))
+    CHECK(n == 7, "math_abs(-7) is 7");
+  if (first_int(s, "SELECT math_max(3, 9) AS n", "n", &n))
+    CHECK(n == 9, "math_max(3, 9) is 9");
 
   /* vector index (jvector) */
   if (run_sql(s, "CREATE DOCUMENT TYPE Doc", 0) && run_sql(s, "CREATE PROPERTY Doc.name STRING", 0) &&
