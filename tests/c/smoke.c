@@ -112,8 +112,11 @@ static int first_int(const arcadedb_session s, const char *text, const char *col
   *out = 0;
   if (!ok(arcadedb_query(s, "sql", text, 0, &r, &err), text))
     return 0;
-  const int good = ok(arcadedb_result_next(r, &row, &err), "result_next") && row != 0 &&
-                   ok(arcadedb_value_int(arcadedb_value_map_get(row, column), out, &err), "value_int");
+  int good = ok(arcadedb_result_next(r, &row, &err), "result_next");
+  if (good) {
+    CHECK(row != 0, "the query returned a row");
+    good = row != 0 && ok(arcadedb_value_int(arcadedb_value_map_get(row, column), out, &err), "value_int");
+  }
   arcadedb_result_close(r);
   return good;
 }
