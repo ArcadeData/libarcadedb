@@ -1553,7 +1553,8 @@
       ]
     },
     {
-      "type": "java.lang.Math"
+      "type": "java.lang.Math",
+      "allPublicMethods": true
     },
     {
       "type": "java.lang.Module"
@@ -3003,7 +3004,160 @@
       "type": "org.apache.lucene.analysis.StopFilter"
     },
     {
+      "type": "org.apache.lucene.analysis.cjk.CJKAnalyzer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.apache.lucene.analysis.core.KeywordAnalyzer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.apache.lucene.analysis.core.SimpleAnalyzer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.apache.lucene.analysis.core.WhitespaceAnalyzer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.apache.lucene.analysis.da.DanishAnalyzer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.apache.lucene.analysis.de.GermanAnalyzer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.apache.lucene.analysis.en.EnglishAnalyzer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.apache.lucene.analysis.es.SpanishAnalyzer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.apache.lucene.analysis.fi.FinnishAnalyzer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.apache.lucene.analysis.fr.FrenchAnalyzer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.apache.lucene.analysis.it.ItalianAnalyzer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.apache.lucene.analysis.nl.DutchAnalyzer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.apache.lucene.analysis.no.NorwegianAnalyzer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.apache.lucene.analysis.pt.PortugueseAnalyzer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.apache.lucene.analysis.ru.RussianAnalyzer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
       "type": "org.apache.lucene.analysis.standard.StandardAnalyzer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.apache.lucene.analysis.sv.SwedishAnalyzer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.apache.lucene.analysis.tokenattributes.KeywordAttributeImpl",
       "methods": [
         {
           "name": "<init>",
@@ -7573,6 +7727,9 @@
     },
     {
       "glob": "junit-platform.properties"
+    },
+    {
+      "glob": "org/apache/lucene/analysis/cjk/stopwords.txt"
     },
     {
       "glob": "org/slf4j/impl/StaticLoggerBinder.class"
