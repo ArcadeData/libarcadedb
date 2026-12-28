@@ -25,8 +25,10 @@ changed=$(diff "$ROOT/pom.xml" "$TMP/pom.xml" | grep -c '^>')
 [ "$changed" -eq 2 ] && pass only_two_lines || fail only_two_lines "$changed lines changed"
 
 cp "$TMP/pom.xml" "$TMP/pom.first"; cp "$TMP/.github/workflows/nightly.yml" "$TMP/nightly.first"
-bash "$ROOT/scripts/set-version.sh" 99.0.0 "$TMP"
-diff -q "$TMP/pom.first" "$TMP/pom.xml" > /dev/null && diff -q "$TMP/nightly.first" "$TMP/.github/workflows/nightly.yml" > /dev/null \
+bash "$ROOT/scripts/set-version.sh" 99.0.0 "$TMP" \
+  && diff -q "$TMP/pom.first" "$TMP/pom.xml" > /dev/null \
+  && diff -q "$TMP/nightly.first" "$TMP/.github/workflows/nightly.yml" > /dev/null \
   && pass idempotent || fail idempotent "second run changed the files"
-ls "$TMP"/*.bak "$TMP"/.github/workflows/*.bak > /dev/null 2>&1 && fail no_backups "left .bak files" || pass no_backups
+baks=$(find "$TMP" -name "*.bak")
+[ -z "$baks" ] && pass no_backups || fail no_backups "left .bak files: $baks"
 finish
