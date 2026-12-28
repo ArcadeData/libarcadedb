@@ -21,8 +21,9 @@ PLATFORM=linux-x86_64   # or linux-aarch64, macos-arm64
 BASE=https://github.com/ArcadeData/libarcadedb/releases/download/$VERSION
 curl -fLO "$BASE/libarcadedb-$VERSION-$PLATFORM.tar.gz"
 curl -fLO "$BASE/SHA256SUMS"
-sha256sum --ignore-missing -c SHA256SUMS   # on macOS: shasum -a 256 --ignore-missing -c SHA256SUMS
-tar -xzf "libarcadedb-$VERSION-$PLATFORM.tar.gz"
+# on macOS, write shasum -a 256 in place of sha256sum (keep the &&)
+sha256sum --ignore-missing -c SHA256SUMS &&
+  tar -xzf "libarcadedb-$VERSION-$PLATFORM.tar.gz"
 
 git clone --depth 1 --branch "$VERSION" https://github.com/ArcadeData/libarcadedb.git
 DIR=$PWD/libarcadedb-$VERSION-$PLATFORM
