@@ -89,7 +89,8 @@ static int first_string(const arcadedb_session s, const char *text, const arcade
     return -1;
   int rows = 0;
   arcadedb_value row = 0;
-  while (arcadedb_result_next(r, &row, &err) == ARCADEDB_OK && row != 0) {
+  arcadedb_status st;
+  while ((st = arcadedb_result_next(r, &row, &err)) == ARCADEDB_OK && row != 0) {
     if (rows++ == 0) {
       size_t len = 0;
       const char *v = arcadedb_value_string(arcadedb_value_map_get(row, column), &len);
@@ -99,7 +100,11 @@ static int first_string(const arcadedb_session s, const char *text, const arcade
       }
     }
   }
-  arcadedb_free_string(err);
+  /* an error while fetching a row fails the check instead of ending the loop quietly */
+  if (st != ARCADEDB_OK) {
+    ok(st, text); /* reports and counts the failure */
+    rows = -1;
+  }
   arcadedb_result_close(r);
   return rows;
 }
