@@ -55,6 +55,32 @@ class IndexSearchTest {
   }
 
   @Test
+  void namedAnalyzerIndexStemsEnglish(@TempDir final Path dir) {
+    final long s = session(dir);
+    run(s, "CREATE DOCUMENT TYPE Art", 0);
+    run(s, "CREATE PROPERTY Art.content STRING", 0);
+    run(s, "CREATE INDEX ON Art (content) FULL_TEXT METADATA {\"analyzer\":\"org.apache.lucene.analysis.en.EnglishAnalyzer\"}", 0);
+    run(s, "INSERT INTO Art SET content = 'Databases are running'", 0);
+    assertThat(strings(s, "SELECT content FROM Art WHERE SEARCH_INDEX('Art[content]', 'database') = true", 0, "content"))
+        .containsExactly("Databases are running");
+  }
+
+  private static long firstInt(final long session, final String text, final String column) {
+    final long c = NativeLibApi.query(session, "sql", text, 0);
+    final long row = NativeLibApi.next(c);
+    final long value = NativeLibApi.valueInt(NativeLibApi.mapGet(row, column));
+    NativeLibApi.closeCursor(c);
+    return value;
+  }
+
+  @Test
+  void mathFunctionsCallJavaLangMath(@TempDir final Path dir) {
+    final long s = session(dir);
+    assertThat(firstInt(s, "SELECT math_abs(-7) AS n", "n")).isEqualTo(7L);
+    assertThat(firstInt(s, "SELECT math_max(3, 9) AS n", "n")).isEqualTo(9L);
+  }
+
+  @Test
   void vectorIndexAnswersNearestNeighbours(@TempDir final Path dir) {
     final long s = session(dir);
     run(s, "CREATE DOCUMENT TYPE Doc", 0);
