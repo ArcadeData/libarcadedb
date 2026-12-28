@@ -42,7 +42,9 @@ public final class NativeLibApi {
       else
         db = factory.create();
       final NativeDatabase nd = new NativeDatabase(factory, db);
-      DATABASES.add(nd);
+      synchronized (DATABASES) {
+        DATABASES.add(nd);
+      }
       return Handles.register(nd);
     } catch (final RuntimeException e) {
       factory.close();
@@ -50,9 +52,36 @@ public final class NativeLibApi {
     }
   }
 
+  /**
+   * Registers a database the caller opened and keeps owning, and returns its handle. Sessions, queries and cursors work as
+   * on a handle from {@link #openDatabase}. {@link #closeDatabase} releases the sessions and the handle but leaves the
+   * database open. A transaction the closing thread holds through a session is rolled back; one held by another thread
+   * stays with that thread. If the owner closes the database first, calls on its sessions fail with an
+   * {@link ArgumentException} and {@link #closeDatabase} still succeeds. A database that is already registered, adopted
+   * or opened by this library, is rejected until its handle is closed.
+   *
+   * @throws ArgumentException if the database is null, closed, or already registered
+   */
+  public static long adoptDatabase(final Database database) {
+    if (database == null)
+      throw new ArgumentException("database is null");
+    if (!database.isOpen())
+      throw new ArgumentException("database is closed");
+    synchronized (DATABASES) {
+      for (final NativeDatabase registered : DATABASES)
+        if (registered.database() == database)
+          throw new ArgumentException("database is already registered");
+      final NativeDatabase nd = new NativeDatabase(null, database);
+      DATABASES.add(nd);
+      return Handles.register(nd);
+    }
+  }
+
   public static void closeDatabase(final long db) {
     final NativeDatabase nd = Handles.remove(db, NativeDatabase.class);
-    DATABASES.remove(nd);
+    synchronized (DATABASES) {
+      DATABASES.remove(nd);
+    }
     nd.close();
   }
 

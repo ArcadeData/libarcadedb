@@ -50,7 +50,7 @@ final class Session {
   }
 
   boolean isClosed() {
-    return closed;
+    return closed || owner.isClosed();
   }
 
   /** Drops this session's handle from the table, if it is still there. */
