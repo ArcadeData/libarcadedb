@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -53,6 +55,34 @@ class AdoptDatabaseTest {
     assertThatThrownBy(() -> NativeLibApi.next(open)).isInstanceOf(ArgumentException.class);
     assertThatThrownBy(() -> NativeLibApi.openSession(db)).isInstanceOf(ArgumentException.class);
     assertThatThrownBy(() -> NativeLibApi.begin(s)).isInstanceOf(ArgumentException.class);
+  }
+
+  @Test
+  void ownerAndAdoptedSessionSeeEachOthersCommitsAcrossThreads() throws Exception {
+    final long db = NativeLibApi.adoptDatabase(owned);
+    final var worker = Executors.newSingleThreadExecutor(Thread.ofPlatform().daemon().factory());
+    try {
+      final long session = worker.submit(() -> NativeLibApi.openSession(db)).get(30, TimeUnit.SECONDS);
+      assertThat(worker.submit(() -> count(session)).get(30, TimeUnit.SECONDS)).isZero();
+      owned.transaction(() -> owned.newDocument("T").set("name", "owner").save());
+      worker.submit(() -> {
+        assertThat(count(session)).isEqualTo(1);
+        NativeLibApi.begin(session);
+        NativeLibApi.closeCursor(NativeLibApi.command(session, "sql", "INSERT INTO T SET name = 'session'", 0));
+        NativeLibApi.commit(session);
+      }).get(30, TimeUnit.SECONDS);
+      try (final var rows = owned.query("sql", "SELECT name FROM T ORDER BY name")) {
+        assertThat(rows.next().<String>getProperty("name")).isEqualTo("owner");
+        assertThat(rows.next().<String>getProperty("name")).isEqualTo("session");
+        assertThat(rows.hasNext()).isFalse();
+      }
+      worker.submit(() -> NativeLibApi.closeSession(session)).get(30, TimeUnit.SECONDS);
+    } finally {
+      worker.shutdownNow();
+    }
+    NativeLibApi.closeDatabase(db);
+    owned.transaction(() -> owned.newDocument("T").set("name", "after close").save());
+    assertThat(owned.countType("T", true)).isEqualTo(3);
   }
 
   @Test
