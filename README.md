@@ -8,6 +8,8 @@ libarcadedb is the ArcadeDB engine compiled as a GraalVM native shared library w
 
 The API and its ownership, threading, error and shutdown contracts are in [`include/arcadedb.h`](include/arcadedb.h).
 
+For `arcadedb_params_put_datetime`, pass the nanoseconds within the second (0 to 999999999) for local, offset, and zoned values.
+
 ## Quickstart
 
 Download a release, then compile and run the C demo against it. No JVM and no build of the engine are needed.
