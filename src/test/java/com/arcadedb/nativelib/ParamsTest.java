@@ -52,6 +52,31 @@ class ParamsTest {
   }
 
   @Test
+  void datetimeNanosAreAFieldOfTheSecondForAllThreeForms() {
+    final long root = NativeLibApi.paramsNew();
+    for (final int nanos : new int[] { 0, 999_999_999 }) {
+      NativeLibApi.putDateTime(root, "local", -1, nanos, 0, false, null);
+      NativeLibApi.putDateTime(root, "offset", -1, nanos, 3600, true, null);
+      NativeLibApi.putDateTime(root, "zoned", -1, nanos, 0, true, "UTC");
+      for (final Object value : args(root).values()) {
+        final DateTimeParts parts = NativeLibApi.valueDateTime(new RowScope().mint(value));
+        assertThat(parts.epochSeconds()).isEqualTo(-1);
+        assertThat(parts.nanos()).isEqualTo(nanos);
+      }
+    }
+    final Map<String, Object> before = args(root);
+    for (final int nanos : new int[] { -1, 1_000_000_000 }) {
+      assertThatThrownBy(() -> NativeLibApi.putDateTime(root, "local", 0, nanos, 0, false, null))
+          .isInstanceOf(ArgumentException.class);
+      assertThatThrownBy(() -> NativeLibApi.putDateTime(root, "offset", 0, nanos, 3600, true, null))
+          .isInstanceOf(ArgumentException.class);
+      assertThatThrownBy(() -> NativeLibApi.putDateTime(root, "zoned", 0, nanos, 0, true, "UTC"))
+          .isInstanceOf(ArgumentException.class);
+    }
+    assertThat(args(root)).isEqualTo(before);
+  }
+
+  @Test
   void nameRulesAreEnforced() {
     final long root = NativeLibApi.paramsNew();
     final long list = NativeLibApi.putList(root, "l");

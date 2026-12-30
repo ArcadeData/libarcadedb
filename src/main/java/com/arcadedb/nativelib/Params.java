@@ -11,6 +11,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -99,6 +100,8 @@ final class Params {
   static Object dateTime(final long epochSeconds, final int nanos, final int offsetSeconds, final boolean hasOffset,
       final String zoneId) {
     try {
+      // Instant.ofEpochSecond treats nanos as an adjustment and can silently change the second.
+      ChronoField.NANO_OF_SECOND.checkValidValue(nanos);
       if (!hasOffset)
         return LocalDateTime.ofEpochSecond(epochSeconds, nanos, ZoneOffset.UTC);
       final Instant instant = Instant.ofEpochSecond(epochSeconds, nanos);
