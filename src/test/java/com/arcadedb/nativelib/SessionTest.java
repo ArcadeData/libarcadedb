@@ -148,6 +148,29 @@ class SessionTest {
   }
 
   @Test
+  void closeSessionReleasesEveryCursorWhenHooksThrowTheSameException(@TempDir final Path dir) {
+    final long db = NativeLibApi.openDatabase(TempDirs.newDbPath(dir), NativeLibApi.OPEN_CREATE);
+    final long sh = NativeLibApi.openSession(db);
+    final IllegalStateException shared = new IllegalStateException("release hook failed");
+    final long[] cursors = new long[3];
+    final long[] rows = new long[cursors.length];
+    for (int i = 0; i < cursors.length; i++) {
+      cursors[i] = NativeLibApi.query(sh, "sql", "SELECT 1 AS n", 0);
+      rows[i] = NativeLibApi.next(cursors[i]);
+      NativeLibApi.attachNative(rows[i], () -> {
+        throw shared;
+      });
+    }
+
+    assertThatThrownBy(() -> NativeLibApi.closeSession(sh)).isSameAs(shared);
+    assertThat(shared.getSuppressed()).isEmpty();
+    for (final long cursor : cursors)
+      assertThatThrownBy(() -> NativeLibApi.next(cursor)).hasMessage("invalid Cursor handle");
+    for (final long row : rows)
+      assertThatThrownBy(() -> NativeLibApi.valueKind(row)).hasMessage("invalid Value handle");
+  }
+
+  @Test
   void shutdownClosesEverything(@TempDir final Path dir) {
     final String p1 = dir.resolve("one").toString();
     final String p2 = dir.resolve("two").toString();
