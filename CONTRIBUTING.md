@@ -1,23 +1,27 @@
 # Contributing to libarcadedb
 
 libarcadedb is the C ABI around the ArcadeDB engine. A bug in the engine itself (SQL, openCypher, storage) belongs in
-[ArcadeData/arcadedb](https://github.com/ArcadeData/arcadedb/issues); a bug in the library, its header, the packaging
-or the examples belongs here.
+[ArcadeData/arcadedb](https://github.com/ArcadeData/arcadedb/issues). Report bugs in the library, header, packaging, or examples here.
 
 **Do not open an issue for a security vulnerability.** See [SECURITY.md](SECURITY.md).
 
 ## Build and test
 
-```bash
-mvn verify                                        # JVM build and tests (JDK 25)
-failed=0; for t in tests/release/test-*.sh; do bash "$t" || failed=1; done; test $failed = 0   # script tests; some need an authenticated gh
+Follow the [build and test instructions](README.md#build). Run the release script tests from the repository root with Bash and an authenticated GitHub CLI.
 
-export GRAALVM_HOME=/path/to/graalvm-ce-25.4.4.1.1   # on macOS, the Contents/Home directory
-scripts/build-native.sh                           # the native library (tens of minutes)
-scripts/check-exports.sh && scripts/run-c-smoke.sh
+```bash
+failed=0
+for t in tests/release/test-*.sh; do
+  bash "$t" || failed=1
+done
+test "$failed" = 0
 ```
 
-The [README](README.md#build) has the details, including Windows.
+To regenerate [reachability metadata](src/main/resources/META-INF/native-image/com.arcadedb/libarcadedb/reachability-metadata.json), set `GRAALVM_HOME` as for the native build and run `mvn -Ptrace verify`. Before committing, remove the JUnit, AssertJ, and Maven resource globs the tracing agent records. See the `trace` profile in [pom.xml](pom.xml).
+
+## Releases
+
+Run the [Release workflow](.github/workflows/release.yml) on `main` with an upstream ArcadeDB tag or leave it blank for the latest release. Use `dry_run` to build, test, and package without publishing. The publish job uses `RELEASE_DEPLOY_KEY` from the `release` environment to update `pom.xml` and tag the commit.
 
 ## Pull requests
 
@@ -33,4 +37,4 @@ The [README](README.md#build) has the details, including Windows.
 
 libarcadedb is licensed under the [Apache License 2.0](LICENSE). By submitting a contribution you agree to license it
 under the same terms ([section 5](https://www.apache.org/licenses/LICENSE-2.0#contributions) of the license), and you
-state that you have the right to do so. You keep your copyright; there is no contributor license agreement.
+state that you have the right to do so. You keep your copyright. There is no contributor license agreement.
