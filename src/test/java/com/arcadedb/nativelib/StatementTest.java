@@ -102,6 +102,16 @@ class StatementTest {
   }
 
   @Test
+  void emptyCommandBatchDoesNotCommitEvenAnEmptyTransaction(@TempDir final Path dir) {
+    final long s = docSession(dir, false);
+    final var db = Handles.get(s, Session.class).database();
+    final Object reads = db.getStats().get("readTx");
+    assertThat(reads).isNotNull();
+    NativeLibApi.commandBatch(s, "sql", "INSERT INTO Doc SET id = 0", new long[0]);
+    assertThat(db.getStats().get("readTx")).isEqualTo(reads);
+  }
+
+  @Test
   void commandBatchRunsOncePerParameterSet(@TempDir final Path dir) {
     final long s = docSession(dir, false);
     NativeLibApi.commandBatch(s, "sql", "INSERT INTO Doc SET id = :id", intRows(1, 2, 3));

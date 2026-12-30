@@ -166,6 +166,8 @@ public final class NativeLibApi {
       throw new ArgumentException("params is null");
     s.checkUsable();
     s.checkNoForeignTransaction();
+    if (params.length == 0)
+      return;
     final List<Map<String, Object>> batch = new ArrayList<>(params.length);
     for (final long p : params)
       batch.add(args(p));
