@@ -83,6 +83,14 @@ extern "C" {
     ) -> Status;
 
     pub fn arcadedb_result_next(r: QueryResult, row: *mut Value, error_json: *mut *mut c_char) -> Status;
+    pub fn arcadedb_result_next_rows(
+        r: QueryResult,
+        max_rows: usize,
+        buf: *mut *const u8,
+        len: *mut usize,
+        n_rows: *mut usize,
+        error_json: *mut *mut c_char,
+    ) -> Status;
     pub fn arcadedb_result_close(r: QueryResult);
 
     pub fn arcadedb_value_kind(v: Value) -> c_int;

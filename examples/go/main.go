@@ -228,6 +228,16 @@ func next(r C.arcadedb_result) C.arcadedb_value {
 	return row
 }
 
+// nextRows reads up to max rows with one call and decodes them; no rows means the end.
+func nextRows(r C.arcadedb_result, max int) []any {
+	var buf *C.uint8_t
+	var n, rows C.size_t
+	must("next rows", func(e **C.char) C.arcadedb_status {
+		return C.arcadedb_result_next_rows(r, C.size_t(max), &buf, &n, &rows, e)
+	})
+	return decodeRows(unsafe.Slice((*byte)(unsafe.Pointer(buf)), int(n)), int(rows))
+}
+
 func mapGet(v C.arcadedb_value, key string) C.arcadedb_value {
 	k := cstr(key)
 	defer C.free(unsafe.Pointer(k))
@@ -390,6 +400,23 @@ func main() {
 	fmt.Print("  ")
 	printValue(row, 1)
 	check(row != 0 && C.arcadedb_value_kind(mapGet(row, "people")) == C.ARCADEDB_KIND_LIST, "collect returns a LIST")
+	C.arcadedb_result_close(r)
+
+	fmt.Println("   The same rows in batches: one call per batch instead of calls per value")
+	r = query(s, "opencypher", "MATCH (p:Person)-[r:LivesIn]->(c:City) RETURN p, r, c.name AS city ORDER BY p.name", 0)
+	rows = 0
+	for batch := nextRows(r, 1000); len(batch) > 0; batch = nextRows(r, 1000) {
+		for _, b := range batch {
+			rows++
+			fmt.Printf("  row %d: %v\n", rows, b)
+			columns := b.(map[string]any)
+			person, edge := columns["p"].(Record), columns["r"].(Record)
+			check(person.Type == "Person" && person.Properties["name"] == []string{"Ann", "Bob"}[rows-1], "p is the expected person")
+			check(edge.Out == person.RID && edge.In == RID{int32(romeB), int64(romeP)}, "r goes from p to Rome")
+			check(columns["city"] == "Rome", "city is \"Rome\"")
+		}
+	}
+	check(rows == 2, "two rows")
 	C.arcadedb_result_close(r)
 
 	fmt.Println("7. Error handling")

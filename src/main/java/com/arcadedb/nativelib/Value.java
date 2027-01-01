@@ -145,8 +145,13 @@ final class Value {
     return d instanceof Vertex ? ValueKind.RECORD_VERTEX : ValueKind.RECORD_DOCUMENT;
   }
 
+  /** The properties as a map, without a handle. */
+  Map<String, Object> rawProperties() {
+    return record().toMap(false);
+  }
+
   long recordProperties() {
-    return scope.mint(record().toMap(false));
+    return scope.mint(rawProperties());
   }
 
   RID edgeOut() {
@@ -161,7 +166,8 @@ final class Value {
     throw new ArgumentException("record is not an edge");
   }
 
-  private Object[] items() {
+  /** The raw list elements, without handles; not to be modified. */
+  Object[] items() {
     final Object o = expect(ValueKind.LIST);
     if (items == null) {
       if (o instanceof Object[] a)
@@ -220,16 +226,24 @@ final class Value {
       throw new ArgumentException("map index out of range: " + i);
   }
 
-  byte[] mapKey(final int i) {
+  String rawKey(final int i) {
     entries();
     checkIndex(i);
-    return keys[i].getBytes(StandardCharsets.UTF_8);
+    return keys[i];
+  }
+
+  byte[] mapKey(final int i) {
+    return rawKey(i).getBytes(StandardCharsets.UTF_8);
+  }
+
+  /** The raw value of entry i, without a handle. */
+  Object rawValue(final int i) {
+    final String key = rawKey(i); // fills map
+    return map.get(key);
   }
 
   long mapValue(final int i) {
-    entries();
-    checkIndex(i);
-    return scope.mint(map.get(keys[i]));
+    return scope.mint(rawValue(i));
   }
 
   long mapGet(final String key) {

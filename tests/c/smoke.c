@@ -254,6 +254,28 @@ int main(void) {
     arcadedb_result_close(r);
   }
 
+  /* result_next_rows: many rows in one encoded buffer, compared byte for byte with the layout in the header */
+  if (ok(arcadedb_query(s, "sql", "SELECT n FROM B ORDER BY n", 0, &r, &err), "query n of B")) {
+    static const uint8_t first_two[] = {
+      ARCADEDB_KIND_MAP, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 'n', ARCADEDB_KIND_INT, 1, 0, 0, 0, 0, 0, 0, 0,
+      ARCADEDB_KIND_MAP, 1, 0, 0, 0, 0, 0, 0, 0, ARCADEDB_KIND_INT, 2, 0, 0, 0, 0, 0, 0, 0 };
+    const uint8_t *buf = NULL;
+    size_t len = 0, n_rows = 0;
+    ok(arcadedb_result_next_rows(r, 2, &buf, &len, &n_rows, &err), "result_next_rows 2");
+    CHECK(n_rows == 2 && buf != NULL && len == sizeof first_two && memcmp(buf, first_two, len) == 0, "two rows, encoded as documented");
+    EXPECT_ERROR(arcadedb_result_next_rows(r, 0, &buf, &len, &n_rows, &err), "ARGUMENT", "result_next_rows with max_rows 0 fails");
+    CHECK(buf == NULL && len == 0 && n_rows == 0, "result_next_rows failure zeroes its outputs");
+    EXPECT_ERROR(arcadedb_result_next_rows(r, 2, NULL, &len, &n_rows, &err), "ARGUMENT", "result_next_rows with NULL buf fails");
+    EXPECT_ERROR(arcadedb_result_next_rows(r, 2, &buf, NULL, &n_rows, &err), "ARGUMENT", "result_next_rows with NULL len fails");
+    EXPECT_ERROR(arcadedb_result_next_rows(r, 2, &buf, &len, NULL, &err), "ARGUMENT", "result_next_rows with NULL n_rows fails");
+    ok(arcadedb_result_next_rows(r, SIZE_MAX, &buf, &len, &n_rows, &err), "result_next_rows SIZE_MAX");
+    CHECK(n_rows == 1 && buf != NULL && len == 23 && buf[15] == 3, "the failed calls consumed no row: the third one is left");
+    ok(arcadedb_result_next_rows(r, 2, &buf, &len, &n_rows, &err), "result_next_rows at end");
+    CHECK(n_rows == 0 && buf == NULL && len == 0, "no rows at the end");
+    arcadedb_result_close(r);
+    EXPECT_ERROR(arcadedb_result_next_rows(r, 2, &buf, &len, &n_rows, &err), "ARGUMENT", "result_next_rows on a closed result fails");
+  }
+
   r = 0;
   err = NULL;
   EXPECT_ERROR(arcadedb_query(s, "sql", "SELEC", 0, &r, &err), "PARSING", "query SELEC fails");

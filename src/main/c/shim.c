@@ -47,6 +47,8 @@ int arcadedb__raw_command(T *t, arcadedb_session s, const char *language, const 
 int arcadedb__raw_command_batch(T *t, arcadedb_session s, const char *language, const char *text, const arcadedb_params *params,
                                 size_t count, char **error_json);
 int arcadedb__raw_result_next(T *t, arcadedb_result r, arcadedb_value *row, char **error_json);
+int arcadedb__raw_result_next_rows(T *t, arcadedb_result r, size_t max_rows, const uint8_t **buf, size_t *len, size_t *n_rows,
+                                   char **error_json);
 void arcadedb__raw_result_close(T *t, arcadedb_result r);
 int arcadedb__raw_value_kind(T *t, arcadedb_value v);
 int arcadedb__raw_value_bool(T *t, arcadedb_value v, uint8_t *out, char **error_json);
@@ -276,6 +278,14 @@ arcadedb_status arcadedb_command_batch(arcadedb_session s, const char *language,
 arcadedb_status arcadedb_result_next(arcadedb_result r, arcadedb_value *row, char **error_json) {
   ZERO(row);
   STATUS_CALL(result_next, r, row, error_json);
+}
+
+arcadedb_status arcadedb_result_next_rows(arcadedb_result r, size_t max_rows, const uint8_t **buf, size_t *len, size_t *n_rows,
+                                          char **error_json) {
+  ZERO(buf);
+  ZERO(len);
+  ZERO(n_rows);
+  STATUS_CALL(result_next_rows, r, max_rows, buf, len, n_rows, error_json);
 }
 
 void arcadedb_result_close(arcadedb_result r) {
