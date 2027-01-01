@@ -252,6 +252,59 @@ static void check_param_round_trips(const arcadedb_session s) {
   arcadedb_params_free(p);
 }
 
+static int is_time(const arcadedb_value v, const int64_t nanos_of_day, const int32_t offset, const uint8_t has_offset) {
+  int64_t got_nanos = 0;
+  int32_t got_offset = 99;
+  uint8_t got_has_offset = 99;
+  return arcadedb_value_kind(v) == ARCADEDB_KIND_TIME &&
+         arcadedb_value_time(v, &got_nanos, &got_offset, &got_has_offset, NULL) == ARCADEDB_OK && got_nanos == nanos_of_day &&
+         got_offset == offset && got_has_offset == has_offset;
+}
+
+static int is_duration(const arcadedb_value v, const int64_t seconds, const int32_t nanos) {
+  int64_t got_seconds = 0;
+  int32_t got_nanos = 0;
+  return arcadedb_value_kind(v) == ARCADEDB_KIND_DURATION &&
+         arcadedb_value_duration(v, &got_seconds, &got_nanos, NULL) == ARCADEDB_OK && got_seconds == seconds && got_nanos == nanos;
+}
+
+/* No parameter has these kinds. openCypher stores the times and SQL reads them back; a SQL function makes the durations. */
+static void check_times_and_durations(const arcadedb_session s) {
+  char *err = NULL;
+  arcadedb_result r = 0;
+  if (!ok(arcadedb_command(s, "opencypher",
+                           "CREATE (:Clock {local: localtime('12:34:56.123456789'), at_offset: time('23:59:59.000000001-03:30')})", 0,
+                           &r, &err),
+          "cypher CREATE with times"))
+    return;
+  arcadedb_result_close(r);
+  if (!ok(arcadedb_query(s, "sql",
+                         "SELECT local, at_offset, duration(90061000000007, 'nanosecond') AS pos, "
+                         "duration(-1500, 'millisecond') AS neg FROM Clock",
+                         0, &r, &err),
+          "query times and durations"))
+    return;
+  arcadedb_value row = 0;
+  ok(arcadedb_result_next(r, &row, &err), "result_next times and durations");
+  const arcadedb_value local = arcadedb_value_map_get(row, "local");
+  const arcadedb_value pos = arcadedb_value_map_get(row, "pos");
+  CHECK(is_time(local, INT64_C(45296123456789), 0, 0), "a local TIME is exact");
+  CHECK(is_time(arcadedb_value_map_get(row, "at_offset"), INT64_C(86399000000001), -12600, 1), "a TIME with an offset is exact");
+  CHECK(is_duration(pos, 90061, 7), "a DURATION is exact");
+  CHECK(is_duration(arcadedb_value_map_get(row, "neg"), -2, 500000000), "a negative DURATION has nanos from 0 up");
+
+  int64_t n = 12345;
+  int32_t n32 = 12345;
+  uint8_t flag = 99;
+  EXPECT_ERROR(arcadedb_value_time(pos, &n, &n32, &flag, &err), "ARGUMENT", "value_time on a DURATION fails");
+  CHECK(n == 0 && n32 == 0 && flag == 0, "value_time failure zeroes its outputs");
+  n = 12345;
+  n32 = 12345;
+  EXPECT_ERROR(arcadedb_value_duration(local, &n, &n32, &err), "ARGUMENT", "value_duration on a TIME fails");
+  CHECK(n == 0 && n32 == 0, "value_duration failure zeroes its outputs");
+  arcadedb_result_close(r);
+}
+
 static void check_rollback(const arcadedb_session s) {
   char *err = NULL;
   int64_t n = 0;
@@ -586,6 +639,7 @@ int main(void) {
   }
 
   check_param_round_trips(s);
+  check_times_and_durations(s);
   check_rollback(s);
   if (!check_conflict(db, s)) {
     fprintf(stderr, "cannot start a thread\n");

@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+codecov:
+  notify:
+    # the jvm and the native report, see .github/workflows/ci.yml
+    after_n_builds: 2
+
+# coverage is reported, but does not block a merge
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true

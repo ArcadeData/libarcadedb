@@ -25,6 +25,10 @@ esac
 for lib in libarcadedb libarcadedb_core; do
   [ -f "$libdir/$lib.$ext" ] || die "missing $lib.$ext in $libdir"
 done
+# the entry point that only the native-coverage profile adds
+if grep -a -q arcadedb__raw_coverage_dump "$libdir/libarcadedb_core.$ext"; then
+  die "$libdir has a COVERAGE=1 build, which must not be released"
+fi
 [ -f "$sbom" ] || die "missing SBOM $sbom"
 
 name=libarcadedb-$version-$platform

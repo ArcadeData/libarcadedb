@@ -34,6 +34,9 @@
     <cyclonedx-maven-plugin.version>2.9.3</cyclonedx-maven-plugin.version>
     <native-maven-plugin.version>1.1.21</native-maven-plugin.version>
     <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
+    <jacoco.version>0.8.16</jacoco.version>
+    <build-helper-maven-plugin.version>3.6.1</build-helper-maven-plugin.version>
+    <maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
   </properties>
 
   <!-- Snapshots only: lets -Darcadedb.version=26.12.1-SNAPSHOT resolve; releases still come from Maven Central. -->
@@ -80,6 +83,16 @@
   </dependencies>
 
   <build>
+    <pluginManagement>
+      <plugins>
+        <!-- not part of the normal build: the jvm job of ci.yml names its goals, and the native-coverage profile runs it -->
+        <plugin>
+          <groupId>org.jacoco</groupId>
+          <artifactId>jacoco-maven-plugin</artifactId>
+          <version>${jacoco.version}</version>
+        </plugin>
+      </plugins>
+    </pluginManagement>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -149,6 +162,88 @@
                 <buildArg>--initialize-at-build-time=org.slf4j,org.slf4j.helpers,org.slf4j.spi,org.slf4j.event,org.slf4j.jul</buildArg>
               </buildArgs>
             </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+
+    <!--
+      Test coverage of the native library, never released: use it with the native profile, through COVERAGE=1
+      scripts/build-native.sh. JaCoCo instruments the classes before native-image compiles them (an image has no Java agent),
+      and src/coverage/java adds the entry point that writes the counters to a file. It has its own build directory, so an
+      instrumented class can never get into the normal build. scripts/native-coverage.sh makes the reports.
+    -->
+    <profile>
+      <id>native-coverage</id>
+      <dependencies>
+        <dependency>
+          <groupId>org.jacoco</groupId>
+          <artifactId>org.jacoco.agent</artifactId>
+          <version>${jacoco.version}</version>
+          <classifier>runtime</classifier>
+        </dependency>
+      </dependencies>
+      <build>
+        <directory>${project.basedir}/target/coverage-build</directory>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>build-helper-maven-plugin</artifactId>
+            <version>${build-helper-maven-plugin.version}</version>
+            <executions>
+              <execution>
+                <id>coverage-source</id>
+                <phase>generate-sources</phase>
+                <goals><goal>add-source</goal></goals>
+                <configuration>
+                  <sources><source>${project.basedir}/src/coverage/java</source></sources>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.jacoco</groupId>
+            <artifactId>jacoco-maven-plugin</artifactId>
+            <executions>
+              <!-- keeps the original classes, which the report needs, in generated-classes/jacoco of the build directory -->
+              <execution>
+                <id>instrument</id>
+                <phase>process-classes</phase>
+                <goals><goal>instrument</goal></goals>
+                <configuration>
+                  <excludes>
+                    <!-- runs in the image builder, not in the library -->
+                    <exclude>**/SqlParserReflectionFeature*</exclude>
+                    <exclude>**/CoverageDump*</exclude>
+                  </excludes>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <!-- the report tool of scripts/native-coverage.sh, in the same version as the instrumentation -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-dependency-plugin</artifactId>
+            <version>${maven-dependency-plugin.version}</version>
+            <executions>
+              <execution>
+                <id>jacoco-cli</id>
+                <phase>process-classes</phase>
+                <goals><goal>copy</goal></goals>
+                <configuration>
+                  <artifactItems>
+                    <artifactItem>
+                      <groupId>org.jacoco</groupId>
+                      <artifactId>org.jacoco.cli</artifactId>
+                      <version>${jacoco.version}</version>
+                      <classifier>nodeps</classifier>
+                      <destFileName>jacococli.jar</destFileName>
+                    </artifactItem>
+                  </artifactItems>
+                  <outputDirectory>${project.build.directory}</outputDirectory>
+                </configuration>
+              </execution>
+            </executions>
           </plugin>
         </plugins>
       </build>

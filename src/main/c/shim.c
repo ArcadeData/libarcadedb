@@ -94,6 +94,9 @@ int arcadedb__raw_params_put_rid(T *t, arcadedb_params p, const char *name, int3
 int arcadedb__raw_params_put_vector(T *t, arcadedb_params p, const char *name, const float *value, size_t dim, char **error_json);
 int arcadedb__raw_params_put_list(T *t, arcadedb_params p, const char *name, arcadedb_params *child, char **error_json);
 int arcadedb__raw_params_put_map(T *t, arcadedb_params p, const char *name, arcadedb_params *child, char **error_json);
+#ifdef ARCADEDB_COVERAGE
+int arcadedb__raw_coverage_dump(T *t); /* CoverageDump.java, in the coverage build only */
+#endif
 
 /* ---- isolate management ---- */
 
@@ -210,6 +213,9 @@ void arcadedb_shutdown(void) {
   if (t == NULL && graal_attach_thread(isolate, &t) != 0)
     return;
   arcadedb__raw_shutdown(t);
+#ifdef ARCADEDB_COVERAGE
+  arcadedb__raw_coverage_dump(t); /* a failure leaves no file, which scripts/native-coverage.sh reports */
+#endif
   /* not graal_tear_down_isolate: that waits for every other attached thread to detach, and a host thread that never
      called arcadedb_thread_release would hang the shutdown forever */
   graal_detach_all_threads_and_tear_down_isolate(t);
