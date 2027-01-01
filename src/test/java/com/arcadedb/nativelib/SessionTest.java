@@ -92,6 +92,52 @@ class SessionTest {
     assertThat(session(b).inTransaction()).isTrue();
   }
 
+  private static long counter(final long session) {
+    final long cursor = NativeLibApi.query(session, "sql", "SELECT n FROM Counter", 0);
+    final long n = NativeLibApi.valueInt(NativeLibApi.mapGet(NativeLibApi.next(cursor), "n"));
+    NativeLibApi.closeCursor(cursor);
+    return n;
+  }
+
+  @Test
+  void conflictBetweenTwoSessionsIsRetryableAndTheRetrySucceeds(@TempDir final Path dir) throws InterruptedException {
+    final long db = NativeLibApi.openDatabase(TempDirs.newDbPath(dir), NativeLibApi.OPEN_CREATE);
+    final long sh = NativeLibApi.openSession(db);
+    NativeLibApi.command(sh, "sql", "CREATE DOCUMENT TYPE Counter", 0);
+    NativeLibApi.command(sh, "sql", "INSERT INTO Counter SET n = 0", 0);
+
+    // updated before the other session commits: an UPDATE that runs later reads the committed value and does not conflict
+    NativeLibApi.begin(sh);
+    assertThat(counter(sh)).isZero();
+    NativeLibApi.command(sh, "sql", "UPDATE Counter SET n = n + 10", 0);
+
+    final AtomicReference<Throwable> error = new AtomicReference<>();
+    final Thread other = new Thread(() -> {
+      try {
+        final long oh = NativeLibApi.openSession(db);
+        NativeLibApi.begin(oh);
+        assertThat(counter(oh)).isZero();
+        NativeLibApi.command(oh, "sql", "UPDATE Counter SET n = n + 1", 0);
+        NativeLibApi.commit(oh);
+        NativeLibApi.closeSession(oh);
+      } catch (final Throwable e) {
+        error.set(e);
+      }
+    });
+    other.start();
+    other.join();
+    assertThat(error.get()).isNull();
+
+    assertThatThrownBy(() -> NativeLibApi.commit(sh)).satisfies(
+        e -> assertThat(ErrorInfo.toJson(e)).contains("\"category\":\"RETRY\"", "\"retryable\":true"));
+    assertThat(counter(sh)).isEqualTo(1);
+
+    NativeLibApi.begin(sh);
+    NativeLibApi.command(sh, "sql", "UPDATE Counter SET n = n + 10", 0);
+    NativeLibApi.commit(sh);
+    assertThat(counter(sh)).isEqualTo(11);
+  }
+
   @Test
   void closeDatabaseInvalidatesSessions(@TempDir final Path dir) {
     final long db = NativeLibApi.openDatabase(TempDirs.newDbPath(dir), NativeLibApi.OPEN_CREATE);
