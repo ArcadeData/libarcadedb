@@ -26,6 +26,8 @@ jobs:
           java-version: '25'
           cache: maven
       - run: mvn -B verify
+      - name: Every function of the header has a native caller
+        run: bash scripts/check-api-coverage.sh
       - name: Release script tests
         # test-release-check.sh reads public releases through gh; the job's token is read-only, on forks too
         env:

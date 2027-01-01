@@ -141,6 +141,205 @@ static void *foreign_reader(void *arg) {
   return NULL;
 }
 
+static int is_int(const arcadedb_value v, const int64_t expected) {
+  int64_t i = 0;
+  return arcadedb_value_kind(v) == ARCADEDB_KIND_INT && arcadedb_value_int(v, &i, NULL) == ARCADEDB_OK && i == expected;
+}
+
+static int is_bool(const arcadedb_value v, const uint8_t expected) {
+  uint8_t b = 99;
+  return arcadedb_value_kind(v) == ARCADEDB_KIND_BOOL && arcadedb_value_bool(v, &b, NULL) == ARCADEDB_OK && b == expected;
+}
+
+/* The text of a value of the given kind (STRING or DECIMAL) is exactly `expected`. */
+static int is_text(const arcadedb_value v, const int kind, const char *expected) {
+  size_t len = 0;
+  const char *s = arcadedb_value_string(v, &len);
+  return arcadedb_value_kind(v) == kind && s != NULL && len == strlen(expected) && memcmp(s, expected, len) == 0;
+}
+
+/* zone is the expected zone id, or NULL when the value must have none. */
+static int is_datetime(const arcadedb_value v, const int64_t seconds, const int32_t nanos, const int32_t offset,
+                       const uint8_t has_offset, const char *zone) {
+  int64_t got_seconds = 0;
+  int32_t got_nanos = 0, got_offset = 0;
+  uint8_t got_has_offset = 99;
+  if (arcadedb_value_kind(v) != ARCADEDB_KIND_DATETIME ||
+      arcadedb_value_datetime(v, &got_seconds, &got_nanos, &got_offset, &got_has_offset, NULL) != ARCADEDB_OK)
+    return 0;
+  const char *got_zone = arcadedb_value_zone(v);
+  return got_seconds == seconds && got_nanos == nanos && got_offset == offset && got_has_offset == has_offset &&
+         (zone == NULL ? got_zone == NULL : got_zone != NULL && strcmp(got_zone, zone) == 0);
+}
+
+/* Binds one parameter of each remaining kind and reads all of them back from one row. */
+static void check_param_round_trips(const arcadedb_session s) {
+  static const char decimal[] = "-12345678901234567890.123456789012345678900";
+  char *err = NULL;
+  const arcadedb_params p = arcadedb_params_new();
+  ok(arcadedb_params_put_null(p, "nothing", &err), "params_put_null");
+  ok(arcadedb_params_put_bool(p, "yes", 1, &err), "params_put_bool true");
+  ok(arcadedb_params_put_bool(p, "no", 0, &err), "params_put_bool false");
+  ok(arcadedb_params_put_decimal(p, "dec", decimal, &err), "params_put_decimal");
+  EXPECT_ERROR(arcadedb_params_put_decimal(p, "dec", "12,5", &err), "ARGUMENT", "params_put_decimal with invalid text fails");
+  ok(arcadedb_params_put_rid(p, "rid", 7, INT64_C(4294967299), &err), "params_put_rid");
+  ok(arcadedb_params_put_datetime(p, "local", INT64_C(5000000001), 123456789, 0, 0, NULL, &err), "params_put_datetime local");
+  ok(arcadedb_params_put_datetime(p, "at_offset", INT64_C(5000000002), 234567891, -12600, 1, NULL, &err),
+     "params_put_datetime offset");
+  ok(arcadedb_params_put_datetime(p, "zoned", 1700000003, 345678912, 3600, 1, "Europe/Rome", &err), "params_put_datetime zoned");
+
+  /* list: [11, {k: "v", deep: [22, 33]}]; map: {one: 1, inner: {two: 2}} */
+  arcadedb_params list = 0, item = 0, deep = 0, map = 0, inner = 0;
+  ok(arcadedb_params_put_list(p, "list", &list, &err), "params_put_list");
+  ok(arcadedb_params_put_int(list, NULL, 11, &err), "params_put_int in a list");
+  ok(arcadedb_params_put_map(list, NULL, &item, &err), "params_put_map in a list");
+  ok(arcadedb_params_put_string(item, "k", "v", 1, &err), "params_put_string in a nested map");
+  ok(arcadedb_params_put_list(item, "deep", &deep, &err), "params_put_list in a nested map");
+  ok(arcadedb_params_put_int(deep, NULL, 22, &err), "params_put_int in a nested list");
+  ok(arcadedb_params_put_int(deep, NULL, 33, &err), "params_put_int appends to a nested list");
+  ok(arcadedb_params_put_map(p, "map", &map, &err), "params_put_map");
+  ok(arcadedb_params_put_int(map, "one", 1, &err), "params_put_int in a map");
+  ok(arcadedb_params_put_map(map, "inner", &inner, &err), "params_put_map in a map");
+  ok(arcadedb_params_put_int(inner, "two", 2, &err), "params_put_int in an inner map");
+
+  arcadedb_result r = 0;
+  if (ok(arcadedb_query(s, "sql",
+                        "SELECT :nothing AS nothing, :yes AS yes, :no AS no, :dec AS dec, :rid AS rid, :local AS local, "
+                        ":at_offset AS at_offset, :zoned AS zoned, :list AS list, :map AS map",
+                        p, &r, &err),
+         "query every bound parameter")) {
+    arcadedb_value row = 0;
+    ok(arcadedb_result_next(r, &row, &err), "result_next parameter row");
+    CHECK(arcadedb_value_map_len(row) == 10, "the row has every parameter");
+    CHECK(arcadedb_value_kind(arcadedb_value_map_get(row, "nothing")) == ARCADEDB_KIND_NULL, "null round-trips");
+    CHECK(is_bool(arcadedb_value_map_get(row, "yes"), 1), "true round-trips");
+    CHECK(is_bool(arcadedb_value_map_get(row, "no"), 0), "false round-trips");
+    CHECK(is_text(arcadedb_value_map_get(row, "dec"), ARCADEDB_KIND_DECIMAL, decimal), "a decimal keeps every digit");
+
+    const arcadedb_value rid = arcadedb_value_map_get(row, "rid");
+    int32_t bucket = 0;
+    int64_t position = 0;
+    CHECK(arcadedb_value_kind(rid) == ARCADEDB_KIND_RID, "rid is a RID");
+    ok(arcadedb_value_rid(rid, &bucket, &position, &err), "value_rid");
+    CHECK(bucket == 7 && position == INT64_C(4294967299), "a RID keeps its bucket and its 64-bit position");
+
+    CHECK(is_datetime(arcadedb_value_map_get(row, "local"), INT64_C(5000000001), 123456789, 0, 0, NULL),
+          "a local date-time round-trips");
+    CHECK(is_datetime(arcadedb_value_map_get(row, "at_offset"), INT64_C(5000000002), 234567891, -12600, 1, NULL),
+          "an offset date-time round-trips");
+    CHECK(is_datetime(arcadedb_value_map_get(row, "zoned"), 1700000003, 345678912, 3600, 1, "Europe/Rome"),
+          "a zoned date-time round-trips");
+
+    const arcadedb_value got_list = arcadedb_value_map_get(row, "list");
+    CHECK(arcadedb_value_kind(got_list) == ARCADEDB_KIND_LIST && arcadedb_value_list_len(got_list) == 2, "a LIST of 2");
+    CHECK(is_int(arcadedb_value_list_get(got_list, 0), 11), "list[0] is 11");
+    const arcadedb_value got_item = arcadedb_value_list_get(got_list, 1);
+    CHECK(arcadedb_value_kind(got_item) == ARCADEDB_KIND_MAP && arcadedb_value_map_len(got_item) == 2, "list[1] is a MAP of 2");
+    CHECK(is_text(arcadedb_value_map_get(got_item, "k"), ARCADEDB_KIND_STRING, "v"), "list[1].k is \"v\"");
+    const arcadedb_value got_deep = arcadedb_value_map_get(got_item, "deep");
+    CHECK(arcadedb_value_kind(got_deep) == ARCADEDB_KIND_LIST && arcadedb_value_list_len(got_deep) == 2 &&
+              is_int(arcadedb_value_list_get(got_deep, 0), 22) && is_int(arcadedb_value_list_get(got_deep, 1), 33),
+          "list[1].deep is [22, 33]");
+
+    const arcadedb_value got_map = arcadedb_value_map_get(row, "map");
+    CHECK(arcadedb_value_kind(got_map) == ARCADEDB_KIND_MAP && arcadedb_value_map_len(got_map) == 2, "a MAP of 2");
+    CHECK(is_int(arcadedb_value_map_get(got_map, "one"), 1), "map.one is 1");
+    const arcadedb_value got_inner = arcadedb_value_map_get(got_map, "inner");
+    CHECK(arcadedb_value_kind(got_inner) == ARCADEDB_KIND_MAP && is_int(arcadedb_value_map_get(got_inner, "two"), 2),
+          "map.inner.two is 2");
+    arcadedb_result_close(r);
+  }
+  arcadedb_params_free(p);
+}
+
+static void check_rollback(const arcadedb_session s) {
+  char *err = NULL;
+  int64_t n = 0;
+  if (!run_sql(s, "CREATE DOCUMENT TYPE Undone", 0))
+    return;
+  ok(arcadedb_begin(s, &err), "begin before a rollback");
+  run_sql(s, "INSERT INTO Undone SET n = 1", 0);
+  if (first_int(s, "SELECT count(*) AS n FROM Undone", "n", &n))
+    CHECK(n == 1, "the transaction sees its own row");
+  ok(arcadedb_rollback(s, &err), "rollback");
+  if (first_int(s, "SELECT count(*) AS n FROM Undone", "n", &n))
+    CHECK(n == 0, "the row is gone after the rollback");
+  EXPECT_ERROR(arcadedb_rollback(s, &err), "ARGUMENT", "rollback without a transaction fails");
+}
+
+/* A complete transaction on the counter in a session of its own; main joins this thread before it goes on. */
+static void *rival_transaction(void *arg) {
+  const arcadedb_database db = *(const arcadedb_database *) arg;
+  char *err = NULL;
+  arcadedb_session s = 0;
+  int64_t n = -1;
+  if (ok(arcadedb_session_open(db, &s, &err), "rival session_open")) {
+    ok(arcadedb_begin(s, &err), "rival begin");
+    if (first_int(s, "SELECT n FROM Counter", "n", &n))
+      CHECK(n == 0, "the rival reads the value before the conflict");
+    run_sql(s, "UPDATE Counter SET n = n + 1", 0);
+    ok(arcadedb_commit(s, &err), "rival commit");
+    ok(arcadedb_session_close(s, &err), "rival session_close");
+  }
+  arcadedb_thread_release();
+  return NULL;
+}
+
+/* Two open transactions update one record: the second commit is a retryable error, and the retry keeps both updates.
+ * This session updates before the rival commits: a later UPDATE would read the committed value and not conflict.
+ * Returns 0 when the rival thread cannot start. */
+static int check_conflict(arcadedb_database db, const arcadedb_session s) {
+  char *err = NULL;
+  int64_t n = -1;
+  if (!run_sql(s, "CREATE DOCUMENT TYPE Counter", 0) || !run_sql(s, "INSERT INTO Counter SET n = 0", 0))
+    return 1;
+  ok(arcadedb_begin(s, &err), "begin before a conflict");
+  if (first_int(s, "SELECT n FROM Counter", "n", &n))
+    CHECK(n == 0, "the counter starts at 0");
+  run_sql(s, "UPDATE Counter SET n = n + 10", 0);
+
+  ar_thread_t rival;
+  if (ar_thread_start(&rival, rival_transaction, &db))
+    return 0;
+  ar_thread_join(rival);
+
+  const arcadedb_status st = arcadedb_commit(s, &err);
+  CHECK(err != NULL && strstr(err, "\"retryable\":true") != NULL, "the conflict is retryable");
+  expect_error(st, err, "RETRY", "the second commit fails");
+  err = NULL;
+  if (first_int(s, "SELECT n FROM Counter", "n", &n))
+    CHECK(n == 1, "the failed commit changed nothing");
+
+  ok(arcadedb_begin(s, &err), "begin the retry");
+  run_sql(s, "UPDATE Counter SET n = n + 10", 0);
+  ok(arcadedb_commit(s, &err), "commit the retry");
+  if (first_int(s, "SELECT n FROM Counter", "n", &n))
+    CHECK(n == 11, "the counter has both updates");
+  return 1;
+}
+
+/* Reopens the closed database of main, whose type B has 3 rows. */
+static void check_read_only(const char *path) {
+  char *err = NULL;
+  arcadedb_database db = 0;
+  arcadedb_session s = 0;
+  arcadedb_result r = 0;
+  int64_t n = 0;
+  if (!ok(arcadedb_database_open(path, ARCADEDB_OPEN_READ_ONLY, &db, &err), "database_open READ_ONLY"))
+    return;
+  if (ok(arcadedb_session_open(db, &s, &err), "session_open on a read-only database")) {
+    if (first_int(s, "SELECT count(*) AS n FROM B", "n", &n))
+      CHECK(n == 3, "a read-only database can be read");
+    const arcadedb_status st = arcadedb_command(s, "sql", "INSERT INTO B SET n = 4", 0, &r, &err);
+    CHECK(st == ARCADEDB_ERROR && r == 0, "a write to a read-only database fails");
+    CHECK(err != NULL && strstr(err, "\"exception\":\"DatabaseIsReadOnlyException\"") != NULL, "because it is read-only");
+    arcadedb_free_string(err);
+    err = NULL;
+    ok(arcadedb_session_close(s, &err), "session_close on a read-only database");
+  }
+  ok(arcadedb_database_close(db, &err), "database_close of a read-only database");
+}
+
 int main(void) {
   setvbuf(stdout, NULL, AR_LINE_BUFFERED, 0); /* keep every line when a hung shutdown ends the run at once */
   char *err = NULL;
@@ -386,6 +585,13 @@ int main(void) {
     arcadedb_params_free(p);
   }
 
+  check_param_round_trips(s);
+  check_rollback(s);
+  if (!check_conflict(db, s)) {
+    fprintf(stderr, "cannot start a thread\n");
+    return 2;
+  }
+
   err = NULL;
   EXPECT_ERROR(arcadedb_begin(0, &err), "ARGUMENT", "begin on handle 0 fails");
   CHECK(arcadedb_begin(0, NULL) == ARCADEDB_ERROR, "NULL error_json opts out");
@@ -396,6 +602,8 @@ int main(void) {
   ok(arcadedb_database_close(db, &err), "database_close");
   err = NULL;
   EXPECT_ERROR(arcadedb_database_close(db, &err), "ARGUMENT", "double database_close fails");
+
+  check_read_only(path);
 
   arcadedb_thread_release();
   CHECK(arcadedb_abi_version() == 1, "a released thread re-attaches on its next call");
