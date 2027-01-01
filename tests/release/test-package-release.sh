@@ -45,6 +45,10 @@ want=$(printf '%s\n' "$W/LICENSE" "$W/NOTICE" "$W/bin/libarcadedb.dll" "$W/bin/l
 got=$(unzip -Z1 "$TMP/win/$W.zip" 2> /dev/null | grep -v '/$' | sort)
 [ "$got" = "$want" ] && pass windows_layout || fail windows_layout "$(diff <(echo "$want") <(echo "$got"))"
 
+printf 'x\0arcadedb__raw_coverage_dump\0x' > "$TMP/lib/libarcadedb_core.$EXT"
+err=$(bash "$ROOT/scripts/package-release.sh" "$V" "$TMP/lib" "$TMP/libarcadedb-$V.cdx.json" "$TMP/out1" 2>&1 > /dev/null); rc=$?
+[ "$rc" -eq 1 ] && grep -qF "COVERAGE=1 build" <<< "$err" && [ ! -e "$TMP/out1" ] && pass rejects_coverage_build || fail rejects_coverage_build "exit $rc: $err"
+
 rm "$TMP/lib/libarcadedb_core.$EXT"
 err=$(bash "$ROOT/scripts/package-release.sh" "$V" "$TMP/lib" "$TMP/libarcadedb-$V.cdx.json" "$TMP/out2" 2>&1 > /dev/null); rc=$?
 [ "$rc" -eq 1 ] && grep -qF "missing libarcadedb_core" <<< "$err" && pass missing_core || fail missing_core "exit $rc: $err"

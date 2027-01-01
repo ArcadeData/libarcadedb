@@ -68,6 +68,23 @@ class StatementTest {
     assertThat(count(other, "Person")).isEqualTo(1);
   }
 
+  /** The statements tests/c/smoke.c uses to get TIME and DURATION values: no parameter can have these kinds. */
+  @Test
+  void statementsReturnTimesAndDurations(@TempDir final Path dir) {
+    final long s = NativeLibApi.openSession(openDb(dir));
+    run(s, "opencypher",
+        "CREATE (:Clock {local: localtime('12:34:56.123456789'), at_offset: time('23:59:59.000000001-03:30')})");
+    final long c = NativeLibApi.query(s, "sql", "SELECT local, at_offset, duration(90061000000007, 'nanosecond') AS pos, "
+        + "duration(-1500, 'millisecond') AS neg FROM Clock", 0);
+    final long row = NativeLibApi.next(c);
+    assertThat(NativeLibApi.valueTime(NativeLibApi.mapGet(row, "local"))).isEqualTo(new TimeParts(45_296_123_456_789L, 0, false));
+    assertThat(NativeLibApi.valueTime(NativeLibApi.mapGet(row, "at_offset"))).isEqualTo(
+        new TimeParts(86_399_000_000_001L, -12600, true));
+    assertThat(NativeLibApi.valueDuration(NativeLibApi.mapGet(row, "pos"))).containsExactly(90061L, 7L);
+    assertThat(NativeLibApi.valueDuration(NativeLibApi.mapGet(row, "neg"))).containsExactly(-2L, 500_000_000L);
+    NativeLibApi.closeCursor(c);
+  }
+
   @Test
   void failedImplicitCommandRollsBack(@TempDir final Path dir) {
     final long s = NativeLibApi.openSession(openDb(dir));

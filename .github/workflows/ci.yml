@@ -25,7 +25,18 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - run: mvn -B verify
+      - run: mvn -B org.jacoco:jacoco-maven-plugin:prepare-agent verify org.jacoco:jacoco-maven-plugin:report
+      - name: Upload the JVM coverage
+        # never fails the job: pull requests from forks and from Dependabot have no token
+        continue-on-error: true
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        with:
+          fail_ci_if_error: false
+          disable_search: true
+          files: target/site/jacoco/jacoco.xml
+          flags: jvm
+          token: ${{ secrets.CODECOV_TOKEN }}
+          slug: ArcadeData/libarcadedb
       - name: Every function of the header has a native caller
         run: bash scripts/check-api-coverage.sh
       - name: Release script tests
@@ -58,9 +69,72 @@ jobs:
         with:
           build-log-name: native-build-log-${{ matrix.os }}
 
+  # What the C smoke test and the C demo run of the C ABI, measured on an instrumented library that is never released.
+  coverage:
+    needs: jvm
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # the same settings as in .github/actions/native-verify
+      - name: Builder heap
+        run: |
+          set -euo pipefail
+          echo "XMX=10g" >> "$GITHUB_ENV"
+          echo "NATIVE_IMAGE_OPTIONS=-H:NumberOfThreads=3" >> "$GITHUB_ENV"
+          sudo fallocate -l 8G /swapfile.native
+          sudo chmod 600 /swapfile.native
+          sudo mkswap /swapfile.native
+          sudo swapon /swapfile.native
+          free -m
+
+      - name: Install zlib and gcovr
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y -q zlib1g-dev
+          pipx install gcovr==8.3
+
+      - uses: ./.github/actions/setup-graalvm
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository
+          key: m2-coverage-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pom.xml') }}
+          restore-keys: |
+            m2-coverage-${{ runner.os }}-${{ runner.arch }}-
+            m2-native-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Build the instrumented library
+        run: COVERAGE=1 scripts/build-native.sh
+
+      - name: Upload the build log
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-build-log
+          path: target/coverage-lib/build.log*
+          if-no-files-found: ignore
+
+      - name: Run the C programs and write the reports
+        run: bash scripts/native-coverage.sh
+
+      - name: Upload the native coverage
+        # never fails the job, as in the jvm job
+        continue-on-error: true
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
+        with:
+          fail_ci_if_error: false
+          disable_search: true
+          files: target/coverage/jacoco.xml,target/coverage/cobertura.xml
+          flags: native
+          token: ${{ secrets.CODECOV_TOKEN }}
+          slug: ArcadeData/libarcadedb
+
   # The one status check the main ruleset requires: it succeeds only when every job it needs succeeded.
   ci-ok:
-    needs: [jvm, native]
+    needs: [jvm, native, coverage]
     if: always()
     runs-on: ubuntu-latest
     steps:

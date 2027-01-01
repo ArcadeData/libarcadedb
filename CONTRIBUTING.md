@@ -19,6 +19,23 @@ test "$failed" = 0
 
 To regenerate [reachability metadata](src/main/resources/META-INF/native-image/com.arcadedb/libarcadedb/reachability-metadata.json), set `GRAALVM_HOME` as for the native build and run `mvn -Ptrace verify`. Before committing, remove the JUnit, AssertJ, and Maven resource globs the tracing agent records. See the `trace` profile in [pom.xml](pom.xml).
 
+### Test coverage
+
+CI measures how much of the code the tests run and sends the results to Codecov. They do not block a merge. To measure the C ABI locally, on Linux or macOS, install [gcovr](https://gcovr.com), set `GRAALVM_HOME` as for the native build, and run:
+
+```bash
+COVERAGE=1 scripts/build-native.sh   # instrumented library into target/coverage-lib; never release it
+bash scripts/native-coverage.sh      # runs the C smoke test and the C demo, then writes the reports
+```
+
+The second script prints a summary and the entry points that never ran. The reports are `target/coverage/jacoco.xml` (Java) and `target/coverage/cobertura.xml` (`shim.c`).
+
+To measure the JVM tests, run the command below. The report is `target/site/jacoco/index.html`.
+
+```bash
+mvn org.jacoco:jacoco-maven-plugin:prepare-agent verify org.jacoco:jacoco-maven-plugin:report
+```
+
 ## Releases
 
 Run the [Release workflow](.github/workflows/release.yml) on `main` with an upstream ArcadeDB tag or leave it blank for the latest release. Use `dry_run` to build, test, and package without publishing. The publish job uses `RELEASE_DEPLOY_KEY` from the `release` environment to update `pom.xml` and tag the commit.
