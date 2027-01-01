@@ -25,12 +25,15 @@
   </scm>
 
   <properties>
-    <arcadedb.version>26.12.1</arcadedb.version>
+    <arcadedb.version>27.1.1-SNAPSHOT</arcadedb.version>
     <graalvm.sdk.version>25.4.4.1.1</graalvm.sdk.version>
     <junit.version>6.1.3</junit.version>
     <assertj.version>3.27.7</assertj.version>
     <maven.compiler.release>25</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <cyclonedx-maven-plugin.version>2.9.3</cyclonedx-maven-plugin.version>
+    <native-maven-plugin.version>1.1.21</native-maven-plugin.version>
+    <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
   </properties>
 
   <!-- Snapshots only: lets -Darcadedb.version=26.12.1-SNAPSHOT resolve; releases still come from Maven Central. -->
@@ -81,7 +84,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.7.0</version>
+        <version>${maven-surefire-plugin.version}</version>
       </plugin>
       <!--
         SBOM of what native-image compiles into libarcadedb_core: the compile and runtime dependencies (the engine and its
@@ -90,7 +93,7 @@
       <plugin>
         <groupId>org.cyclonedx</groupId>
         <artifactId>cyclonedx-maven-plugin</artifactId>
-        <version>2.9.3</version>
+        <version>${cyclonedx-maven-plugin.version}</version>
         <executions>
           <execution>
             <id>sbom</id>
@@ -124,7 +127,7 @@
           <plugin>
             <groupId>org.graalvm.buildtools</groupId>
             <artifactId>native-maven-plugin</artifactId>
-            <version>1.1.21</version>
+            <version>${native-maven-plugin.version}</version>
             <executions>
               <execution>
                 <id>build-native</id>
