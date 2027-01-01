@@ -3,6 +3,7 @@ package com.arcadedb.nativelib.entry;
 import com.arcadedb.nativelib.ArgumentException;
 import com.arcadedb.nativelib.ErrorInfo;
 import com.arcadedb.nativelib.NativeLibApi;
+import com.arcadedb.nativelib.RowBatch;
 import com.arcadedb.nativelib.ValueKind;
 
 import org.graalvm.nativeimage.UnmanagedMemory;
@@ -143,6 +144,20 @@ final class CStrings {
     }
     writeLength(len, copy[1]);
     return WordFactory.pointer(copy[0]);
+  }
+
+  /** A malloc'ed copy of an encoded batch, freed when the result moves on or is closed. */
+  static CCharPointer rowsOwned(final long result, final RowBatch batch) {
+    final CCharPointer m = UnmanagedMemory.malloc(batch.length());
+    final long address = m.rawValue();
+    try {
+      CTypeConversion.asByteBuffer(m, batch.length()).put(batch.bytes(), 0, batch.length());
+      NativeLibApi.attachToRows(result, () -> UnmanagedMemory.free(WordFactory.pointer(address)));
+    } catch (final RuntimeException e) {
+      UnmanagedMemory.free(m);
+      throw e;
+    }
+    return m;
   }
 
   static void writeLength(final CLongPointer len, final long n) {

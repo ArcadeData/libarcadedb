@@ -1,5 +1,8 @@
 package com.arcadedb.nativelib;
 
+import com.arcadedb.query.sql.executor.Result;
+import com.arcadedb.query.sql.executor.ResultInternal;
+import com.arcadedb.query.sql.executor.ResultSet;
 import com.arcadedb.serializer.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -8,7 +11,10 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -305,6 +311,145 @@ class StatementTest {
     assertThat(NativeLibApi.valueUtf8(name)).isEqualTo("Ann".getBytes(StandardCharsets.UTF_8));
     NativeLibApi.closeCursor(c);
     assertThatThrownBy(() -> NativeLibApi.valueKind(row)).isInstanceOf(ArgumentException.class);
+  }
+
+  private static long numbers(final Path dir, final int count) {
+    final long s = NativeLibApi.openSession(openDb(dir));
+    run(s, "sql", "CREATE DOCUMENT TYPE N");
+    NativeLibApi.begin(s);
+    for (int i = 0; i < count; i++)
+      run(s, "sql", "INSERT INTO N SET n = " + i);
+    NativeLibApi.commit(s);
+    return s;
+  }
+
+  private static List<Object> numberRows(final int from, final int to) {
+    final List<Object> rows = new ArrayList<>();
+    for (long i = from; i < to; i++)
+      rows.add(List.of(KIND_MAP, "n", List.of(ValueKind.INT.code(), i)));
+    return rows;
+  }
+
+  private static final String NUMBERS = "SELECT n FROM N ORDER BY n";
+
+  @Test
+  void nextRowsReadsInBatchesUntilAnEmptyOne(@TempDir final Path dir) {
+    final long s = numbers(dir, 7);
+    final long c = NativeLibApi.query(s, "sql", NUMBERS, 0);
+    assertThat(RowDecoder.decode(NativeLibApi.nextRows(c, 3))).isEqualTo(numberRows(0, 3));
+    assertThat(RowDecoder.decode(NativeLibApi.nextRows(c, 3))).isEqualTo(numberRows(3, 6));
+    assertThat(RowDecoder.decode(NativeLibApi.nextRows(c, 3))).isEqualTo(numberRows(6, 7));
+    for (int i = 0; i < 2; i++) {
+      final RowBatch end = NativeLibApi.nextRows(c, 3);
+      assertThat(end.rows()).isZero();
+      assertThat(end.length()).isZero();
+    }
+    // a materialized result, and a batch far larger than it
+    final long m = NativeLibApi.command(s, "sql", NUMBERS, 0);
+    assertThat(RowDecoder.decode(NativeLibApi.nextRows(m, Integer.MAX_VALUE))).isEqualTo(numberRows(0, 7));
+    assertThat(NativeLibApi.nextRows(m, 1).rows()).isZero();
+  }
+
+  @Test
+  void nextAndNextRowsShareOnePosition(@TempDir final Path dir) {
+    final long s = numbers(dir, 5);
+    final long c = NativeLibApi.query(s, "sql", NUMBERS, 0);
+    final long first = NativeLibApi.next(c);
+    assertThat(RowDecoder.walk(first)).isEqualTo(numberRows(0, 1).getFirst());
+    final AtomicInteger freed = new AtomicInteger();
+    assertThat(RowDecoder.decode(NativeLibApi.nextRows(c, 2))).isEqualTo(numberRows(1, 3));
+    assertThatThrownBy(() -> NativeLibApi.valueKind(first)).isInstanceOf(ArgumentException.class);
+    NativeLibApi.attachToRows(c, freed::incrementAndGet);
+    assertThat(RowDecoder.walk(NativeLibApi.next(c))).isEqualTo(numberRows(3, 4).getFirst());
+    assertThat(freed).hasValue(1);
+    NativeLibApi.nextRows(c, 9);
+    NativeLibApi.attachToRows(c, freed::incrementAndGet);
+    NativeLibApi.closeCursor(c);
+    assertThat(freed).hasValue(2);
+  }
+
+  @Test
+  void nextRowsStopsAfterTheRowThatPassesTheByteLimit(@TempDir final Path dir) {
+    final long s = numbers(dir, 4);
+    final Cursor c = Handles.get(NativeLibApi.query(s, "sql", NUMBERS, 0), Cursor.class);
+    final int firstRow = c.nextRows(1, 1).length();
+    final RowBatch two = c.nextRows(100, firstRow + 1);
+    assertThat(two.rows()).isEqualTo(2);
+    assertThat(c.nextRows(100, 1).rows()).isEqualTo(1);
+    assertThat(c.nextRows(100, 1).rows()).isZero();
+  }
+
+  /** Rows 0, 1, then a failure in place of row 2, then row 3. */
+  private static long failingCursor(final long session, final boolean whileFetching) {
+    final Object broken = new Object() {
+      @Override
+      public String toString() {
+        throw new IllegalStateException("row 2 is broken");
+      }
+    };
+    final Iterator<Integer> numbers = List.of(0, 1, 2, 3).iterator();
+    final ResultSet rows = new ResultSet() {
+      @Override
+      public boolean hasNext() {
+        return numbers.hasNext();
+      }
+
+      @Override
+      public Result next() {
+        final int n = numbers.next();
+        if (n == 2 && whileFetching)
+          throw new IllegalStateException("row 2 is broken");
+        return new ResultInternal(Map.of("n", n == 2 ? broken : n));
+      }
+    };
+    return Handles.register(new Cursor(Handles.get(session, Session.class), rows));
+  }
+
+  @Test
+  void aFailedRowIsReportedAfterTheRowsBeforeIt(@TempDir final Path dir) {
+    final long s = NativeLibApi.openSession(openDb(dir));
+    for (final boolean whileFetching : new boolean[] { true, false }) {
+      final long c = failingCursor(s, whileFetching);
+      assertThat(RowDecoder.decode(NativeLibApi.nextRows(c, 10))).isEqualTo(numberRows(0, 2));
+      assertThatThrownBy(() -> NativeLibApi.nextRows(c, 10)).isInstanceOf(IllegalStateException.class).hasMessage("row 2 is broken");
+      assertThat(RowDecoder.decode(NativeLibApi.nextRows(c, 10))).isEqualTo(numberRows(3, 4));
+      assertThat(NativeLibApi.nextRows(c, 10).rows()).isZero();
+
+      // the row-by-row call reports it too
+      final long mixed = failingCursor(s, whileFetching);
+      NativeLibApi.nextRows(mixed, 10);
+      assertThatThrownBy(() -> NativeLibApi.next(mixed)).isInstanceOf(IllegalStateException.class).hasMessage("row 2 is broken");
+      assertThat(RowDecoder.walk(NativeLibApi.next(mixed))).isEqualTo(numberRows(3, 4).getFirst());
+
+      // nothing to return before it: reported at once
+      final long first = failingCursor(s, whileFetching);
+      NativeLibApi.nextRows(first, 2);
+      assertThatThrownBy(() -> NativeLibApi.nextRows(first, 10)).isInstanceOf(IllegalStateException.class);
+    }
+  }
+
+  @Test
+  void nextRowsFollowsTheRulesOfNext(@TempDir final Path dir) throws InterruptedException {
+    final long s = numbers(dir, 3);
+    final long c = NativeLibApi.query(s, "sql", NUMBERS, 0);
+    assertThatThrownBy(() -> NativeLibApi.nextRows(c, 0)).isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.nextRows(c, -1)).isInstanceOf(ArgumentException.class);
+    assertThatThrownBy(() -> NativeLibApi.nextRows(0, 1)).isInstanceOf(ArgumentException.class);
+    final List<Throwable> errors = new ArrayList<>();
+    final Thread t = new Thread(() -> errors.add(catchThrowable(() -> NativeLibApi.nextRows(c, 1))));
+    t.start();
+    t.join();
+    assertThat(errors).singleElement().isInstanceOf(ArgumentException.class);
+    // none of the failed calls consumed a row
+    assertThat(RowDecoder.decode(NativeLibApi.nextRows(c, 9))).isEqualTo(numberRows(0, 3));
+    NativeLibApi.closeCursor(c);
+    assertThatThrownBy(() -> NativeLibApi.nextRows(c, 1)).isInstanceOf(ArgumentException.class);
+
+    NativeLibApi.begin(s);
+    final long inTx = NativeLibApi.query(s, "sql", NUMBERS, 0);
+    NativeLibApi.commit(s);
+    assertThatThrownBy(() -> NativeLibApi.nextRows(inTx, 1)).isInstanceOf(ArgumentException.class)
+        .hasMessage("result outlived its transaction");
   }
 
   @Test

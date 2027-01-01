@@ -206,6 +206,16 @@ public final class NativeLibApi {
     return Handles.get(cursor, Cursor.class).next();
   }
 
+  /** Up to {@code maxRows} rows in one buffer; see {@link RowEncoder} for the layout. */
+  public static RowBatch nextRows(final long cursor, final int maxRows) {
+    return Handles.get(cursor, Cursor.class).nextRows(maxRows);
+  }
+
+  /** Runs {@code release} when the rows the last fetch returned are released. */
+  public static void attachToRows(final long cursor, final Runnable release) {
+    Handles.get(cursor, Cursor.class).onRelease(release);
+  }
+
   public static void closeCursor(final long cursor) {
     Handles.get(cursor, Cursor.class).checkCloseThread();
     Handles.remove(cursor, Cursor.class).close();

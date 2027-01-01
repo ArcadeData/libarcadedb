@@ -4,6 +4,7 @@
 //! through the raw declarations in ffi.rs. Exits non-zero on any failed check.
 
 mod ffi;
+mod rows;
 
 use std::ffi::{CStr, CString};
 use std::os::raw::c_char;
@@ -11,6 +12,8 @@ use std::process;
 use std::ptr;
 use std::slice;
 use std::sync::atomic::{AtomicU32, Ordering};
+
+use rows::{Decoded, Rid};
 
 use ffi::{Database, Params, QueryResult, Session, Status, Value};
 
@@ -256,6 +259,14 @@ fn next(r: QueryResult, what: &str) -> Value {
     row
 }
 
+/// Reads up to `max` rows with one call and decodes them; no rows means the end.
+fn next_rows(r: QueryResult, max: usize) -> Vec<Decoded> {
+    let mut buf: *const u8 = ptr::null();
+    let (mut len, mut n_rows) = (0usize, 0usize);
+    must("next rows", |e| unsafe { ffi::arcadedb_result_next_rows(r, max, &mut buf, &mut len, &mut n_rows, e) });
+    rows::decode(bytes(buf, len), n_rows)
+}
+
 fn map_get(row: Value, key: &str) -> Value {
     let k = cs(key);
     unsafe { ffi::arcadedb_value_map_get(row, k.as_ptr()) }
@@ -381,6 +392,34 @@ fn main() {
     print!("  ");
     print_value(row, 1);
     check!(row != 0 && kind(map_get(row, "people")) == ffi::KIND_LIST, "collect returns a LIST");
+    unsafe { ffi::arcadedb_result_close(r) };
+
+    println!("   The same rows in batches: one call per batch instead of calls per value");
+    r = query(s, "opencypher", "MATCH (p:Person)-[r:LivesIn]->(c:City) RETURN p, r, c.name AS city ORDER BY p.name", 0, "batch query");
+    rows = 0;
+    loop {
+        let batch = next_rows(r, 1000);
+        if batch.is_empty() {
+            break;
+        }
+        for columns in &batch {
+            rows += 1;
+            println!("  row {}: {:?}", rows, columns);
+            let expected = Decoded::Str(["Ann", "Bob"][rows - 1].to_string());
+            let person_rid = match columns.get("p") {
+                Some(person @ Decoded::Record { rid, .. }) if person.get("name") == Some(&expected) => Some(*rid),
+                _ => None,
+            };
+            check!(person_rid.is_some(), "p is the expected person");
+            let rome = Rid { bucket: rome_b, position: rome_p };
+            check!(
+                matches!(columns.get("r"), Some(Decoded::Record { ends: Some((from, to)), .. }) if Some(*from) == person_rid && *to == rome),
+                "r goes from p to Rome"
+            );
+            check!(columns.get("city") == Some(&Decoded::Str("Rome".to_string())), "city is \"Rome\"");
+        }
+    }
+    check!(rows == 2, "two rows");
     unsafe { ffi::arcadedb_result_close(r) };
 
     println!("7. Error handling");

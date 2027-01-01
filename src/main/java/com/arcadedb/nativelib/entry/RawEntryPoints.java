@@ -4,6 +4,7 @@ import com.arcadedb.database.RID;
 import com.arcadedb.nativelib.ArgumentException;
 import com.arcadedb.nativelib.DateTimeParts;
 import com.arcadedb.nativelib.NativeLibApi;
+import com.arcadedb.nativelib.RowBatch;
 import com.arcadedb.nativelib.TimeParts;
 import com.arcadedb.nativelib.ValueKind;
 
@@ -207,6 +208,26 @@ final class RawEntryPoints {
   static int resultNext(final IsolateThread thread, final long result, final CLongPointer row, final CCharPointerPointer errorOut) {
     try {
       required(row, "row").write(NativeLibApi.next(result));
+      return OK;
+    } catch (final Throwable t) {
+      CStrings.writeError(errorOut, t);
+      return ERROR;
+    }
+  }
+
+  @CEntryPoint(name = "arcadedb__raw_result_next_rows")
+  static int resultNextRows(final IsolateThread thread, final long result, final UnsignedWord maxRows, final CCharPointerPointer buf,
+      final CLongPointer len, final CLongPointer nRows, final CCharPointerPointer errorOut) {
+    try {
+      required(buf, "buf");
+      required(len, "len");
+      required(nRows, "n_rows");
+      final int max = maxRows.aboveThan(Integer.MAX_VALUE) ? Integer.MAX_VALUE : (int) maxRows.rawValue();
+      final RowBatch batch = NativeLibApi.nextRows(result, max);
+      if (batch.rows() > 0)
+        buf.write(CStrings.rowsOwned(result, batch));
+      len.write(batch.length());
+      nRows.write(batch.rows());
       return OK;
     } catch (final Throwable t) {
       CStrings.writeError(errorOut, t);

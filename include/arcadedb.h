@@ -38,12 +38,12 @@
  *
  * THREADING
  *   An arcadedb_database may be shared across threads. An arcadedb_session, its results and their values are
- *   used only from the OS thread that opened the session (enforced: a session call, arcadedb_result_next or a
+ *   used only from the OS thread that opened the session (enforced: a session call, arcadedb_result_next(_rows) or a
  *   value accessor from another thread fails with ARGUMENT or its sentinel, an arcadedb_result_close from another
  *   thread is ignored and leaves the result open, and nothing runs outside the session's transaction). Distinct
  *   sessions may run on distinct threads concurrently. A params builder is single-threaded. Two sessions of the
  *   same database on the same thread do not share a transaction: while one holds an explicit transaction,
- *   begin/query/command/arcadedb_result_next on the other fail with ARGUMENT. Go callers pin the goroutine with runtime.LockOSThread() for the life of a session.
+ *   begin/query/command/arcadedb_result_next(_rows) on the other fail with ARGUMENT. Go callers pin the goroutine with runtime.LockOSThread() for the life of a session.
  *   Any thread may call the library; it is attached to the runtime on its first call and stays attached until
  *   it calls arcadedb_thread_release() or the library is shut down.
  *
@@ -176,10 +176,10 @@ arcadedb_status arcadedb_command_batch(arcadedb_session s, const char *language,
                                        size_t count, char **error_json);
 
 /* ---- Results ----
- * A result is bound to its session and to the transaction it was created in: arcadedb_result_next from another
+ * A result is bound to its session and to the transaction it was created in: arcadedb_result_next(_rows) from another
  * thread, after that transaction's commit or rollback, or after the session or database is closed fails with
  * ARGUMENT. Rows of a query, and of a command inside an explicit transaction, are fetched lazily; an error while
- * fetching is reported by arcadedb_result_next. A command outside an explicit transaction is materialized (see
+ * fetching is reported by arcadedb_result_next(_rows). A command outside an explicit transaction is materialized (see
  * arcadedb_command).
  *
  * A row is a value of kind ARCADEDB_KIND_MAP (a projection: one entry per column, in RETURN/SELECT order), or of
@@ -191,13 +191,52 @@ arcadedb_status arcadedb_command_batch(arcadedb_session s, const char *language,
 /* Sets *row to the next row, or to 0 at the end. Releases the previous row first (see VALUES). */
 arcadedb_status arcadedb_result_next(arcadedb_result r, arcadedb_value *row, char **error_json);
 
-/* Closes the result and releases its current row. Accepts 0 and an already closed result. A call from a thread
+/* Reads up to max_rows rows in one call, encoded in one buffer (see ROWS ENCODING): the bulk form of arcadedb_result_next
+ * for bindings where a call per value is slow. Sets *buf to the buffer, *len to its length in bytes and *n_rows to the
+ * number of rows in it. *n_rows is 0 (and *buf NULL) at the end of the result and only there: a batch may hold fewer
+ * rows than max_rows before the end, because it stops after the row that brings it to 16 MiB. max_rows 0, or a NULL buf, len or
+ * n_rows, is ARGUMENT.
+ * The buffer is owned by the result and valid until the next arcadedb_result_next, arcadedb_result_next_rows or
+ * arcadedb_result_close on it. The call releases the previous row or buffer first. It follows the same thread and transaction
+ * rules as arcadedb_result_next, and both calls may be mixed on one result: they advance the same position.
+ * When fetching or encoding a row fails after other rows of the batch were read, the call succeeds with those rows and the next
+ * arcadedb_result_next or arcadedb_result_next_rows on the result reports the error. */
+arcadedb_status arcadedb_result_next_rows(arcadedb_result r, size_t max_rows, const uint8_t **buf, size_t *len, size_t *n_rows,
+                                          char **error_json);
+
+/* ROWS ENCODING
+ *   The buffer is *n_rows values back to back, one per row. Integers and floats are little-endian (two's complement, IEEE
+ *   754) and unaligned; there is no padding. The encoding holds what the value accessors return, and never changes within an
+ *   ABI version.
+ *     value  = u8 kind (ARCADEDB_KIND_*), then by kind:
+ *       NULL                    nothing
+ *       BOOL                    u8 (0 or 1)
+ *       INT                     i64
+ *       FLOAT                   f64
+ *       DECIMAL, STRING, OTHER  text
+ *       BYTES                   u32 length, the bytes
+ *       DATE                    i32 year, u8 month, u8 day
+ *       DATETIME                i64 epoch_seconds, i32 nanos, u8 has_offset, i32 offset_seconds, text zone id (empty: none)
+ *       TIME                    i64 nanos_of_day, u8 has_offset, i32 offset_seconds
+ *       DURATION                i64 seconds, i32 nanos
+ *       RID                     rid
+ *       RECORD                  u8 record kind (ARCADEDB_RECORD_*), name type, rid, for an EDGE rid out and rid in,
+ *                               then the properties: u32 count, count times (name key, value)
+ *       LIST                    u32 count, count times value
+ *       MAP                     u32 count, count times (name key, value)
+ *       VECTOR                  u32 dimension, dimension times f32
+ *     text   = u32 length in bytes, the UTF-8 bytes (they may contain NUL; no terminating NUL)
+ *     rid    = i32 bucket, i64 position
+ *     name   = u32 id, and only when id equals the number of names read so far in this buffer: text, the name of that id.
+ *              Ids count up from 0 and every buffer starts again at 0, so a name's text is in the buffer once. */
+
+/* Closes the result and releases its current row or buffer. Accepts 0 and an already closed result. A call from a thread
  * other than the session's is ignored (the result stays open), unless the session or database is already closed. */
 void arcadedb_result_close(arcadedb_result r);
 
 /* ---- Values ----
  * Value handles are owned by their result row: a value handle, and every string or byte pointer read from it, is
- * valid until the next arcadedb_result_next or arcadedb_result_close on that result, whichever comes first; after
+ * valid until the next arcadedb_result_next, _next_rows or arcadedb_result_close on that result, whichever comes first; after
  * that the handle fails with ARGUMENT. Child values (list items, map values, record properties) belong to the same
  * row. There is no per-value free.
  * A typed accessor called on the wrong kind, from another thread or on an invalid handle fails (ARGUMENT for status

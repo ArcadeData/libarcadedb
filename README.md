@@ -10,6 +10,8 @@ Embed ArcadeDB without a JVM. libarcadedb packages the engine as a GraalVM nativ
 
 For `arcadedb_params_put_datetime`, pass the nanoseconds within the second (0 to 999999999) for local, offset, and zoned values.
 
+To read many rows from a language with slow foreign calls, use `arcadedb_result_next_rows`: one call returns a batch of rows in one buffer. The [header](include/arcadedb.h) documents the encoding, and the [Go](examples/go/rows.go) and [Rust](examples/rust/src/rows.rs) examples decode it.
+
 ## Quickstart
 
 1. Download the [latest release](https://github.com/ArcadeData/libarcadedb/releases/latest) for your [platform](#supported-platforms) and verify the archive against `SHA256SUMS`.
