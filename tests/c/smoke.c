@@ -421,6 +421,74 @@ static void check_count(const arcadedb_session s, const char *query, const int64
     CHECK(n == expected, what);
 }
 
+/* Restores the archive of the database of check_import_export_backup to dir/name and reads its records and schema. */
+static void check_restored(const char *dir, const char *name, const char *archive, const char *key) {
+  char *err = NULL;
+  char path[600];
+  arcadedb_database db = 0;
+  arcadedb_session s = 0;
+  arcadedb_result r = 0;
+  snprintf(path, sizeof path, "%s/%s", dir, name);
+  if (!ok(arcadedb_database_restore(archive, path, key, &err), name))
+    return;
+  if (!ok(arcadedb_database_open(path, 0, &db, &err), "database_open of the restored database"))
+    return;
+  if (ok(arcadedb_session_open(db, &s, &err), "session_open of the restored database")) {
+    check_count(s, "SELECT count(*) AS n FROM Person WHERE name IN ['Ann', 'Bob']", 2, "the restored database has the vertices");
+    check_count(s, "SELECT since AS n FROM KNOWS WHERE @in.name = 'Jim'", 1993, "the restored database has the edge");
+    check_count(s, "SELECT balance AS n FROM Account", INT64_C(9007199254740993), "the restored database has the document");
+    check_count(s, "SELECT count(*) AS n FROM schema:types WHERE name = 'KNOWS' AND type = 'edge'", 1,
+                "the restored database has the edge type");
+    EXPECT_ERROR(arcadedb_command(s, "sql", "INSERT INTO Restored SET id = 1", 0, &r, &err), "DUPLICATED_KEY",
+                 "the restored database has the unique index");
+    ok(arcadedb_session_close(s, &err), "session_close of the restored database");
+  }
+  ok(arcadedb_database_close(db, &err), "database_close of the restored database");
+}
+
+/* Restores that fail: each one leaves nothing at the target. */
+static void check_restore_errors(const char *dir, const char *archive) {
+  char *err = NULL;
+  char path[600], damaged[600];
+  snprintf(path, sizeof path, "%s/not-restored", dir);
+  snprintf(damaged, sizeof damaged, "%s/absent.zip", dir);
+  EXPECT_ERROR(arcadedb_database_restore(damaged, path, NULL, &err), "VALIDATION", "a restore of a missing archive fails");
+
+  /* the first 1000 bytes of the archive */
+  char part[1000];
+  size_t n = 0;
+  FILE *f = fopen(archive, "rb");
+  if (f != NULL) {
+    n = fread(part, 1, sizeof part, f);
+    fclose(f);
+  }
+  snprintf(damaged, sizeof damaged, "%s/damaged.zip", dir);
+  f = fopen(damaged, "wb");
+  CHECK(f != NULL && n == sizeof part && fwrite(part, 1, n, f) == n, "damaged.zip");
+  if (f != NULL)
+    fclose(f);
+  EXPECT_ERROR(arcadedb_database_restore(damaged, path, NULL, &err), "VALIDATION", "a restore of an incomplete archive fails");
+  EXPECT_ERROR(arcadedb_database_restore(archive, path, "p4ss", &err), "VALIDATION", "a restore of a plain archive with a key fails");
+  EXPECT_ERROR(arcadedb_database_restore("http://127.0.0.1:1/copy.zip", path, NULL, &err), "ARGUMENT", "a restore from http fails");
+  EXPECT_ERROR(arcadedb_database_restore(NULL, path, NULL, &err), "ARGUMENT", "a restore of a NULL archive fails");
+  CHECK(!ar_is_dir(path), "a failed restore leaves nothing at the target");
+
+  snprintf(path, sizeof path, "%s/import", dir);
+  EXPECT_ERROR(arcadedb_database_restore(archive, path, NULL, &err), "ARGUMENT", "a restore over an existing database fails");
+}
+
+/* Restores of an encrypted archive without its key: each one leaves nothing at the target. */
+static void check_restore_key_errors(const char *dir, const char *archive) {
+  char *err = NULL;
+  char path[600];
+  snprintf(path, sizeof path, "%s/not-decrypted", dir);
+  EXPECT_ERROR(arcadedb_database_restore(archive, path, "wrong", &err), "VALIDATION",
+               "a restore of an encrypted archive with a wrong key fails");
+  EXPECT_ERROR(arcadedb_database_restore(archive, path, NULL, &err), "VALIDATION",
+               "a restore of an encrypted archive without a key fails");
+  CHECK(!ar_is_dir(path), "a restore without the right key leaves nothing at the target");
+}
+
 /* IMPORT, EXPORT and BACKUP DATABASE and LOAD CSV on local files, in databases of their own below dir. */
 static void check_import_export_backup(const char *temp_dir) {
   static const char people[] = "{\"People\":[{\"id\":1,\"name\":\"Ann\"},{\"id\":2,\"name\":\"Bob\"}]}";
@@ -501,6 +569,10 @@ static void check_import_export_backup(const char *temp_dir) {
     }
     remove("exports/arcadedb-smoke.jsonl.tgz");
   }
+  run_sql(s, "CREATE DOCUMENT TYPE Restored", 0);
+  run_sql(s, "CREATE PROPERTY Restored.id INTEGER", 0);
+  run_sql(s, "CREATE INDEX ON Restored (id) UNIQUE", 0);
+  run_sql(s, "INSERT INTO Restored SET id = 1", 0);
   if (tool_ok(s, "BACKUP DATABASE", "backupFile", name, sizeof name)) {
     unsigned char magic[2] = { 0, 0 };
     snprintf(path, sizeof path, "backups/import/%s", name);
@@ -508,6 +580,14 @@ static void check_import_export_backup(const char *temp_dir) {
     CHECK(archive != NULL && fread(magic, 1, 2, archive) == 2 && magic[0] == 'P' && magic[1] == 'K', "the backup is a zip archive");
     if (archive != NULL)
       fclose(archive);
+    check_restored(dir, "restored", path, NULL);
+    check_restore_errors(dir, path);
+    remove(path);
+  }
+  if (tool_ok(s, "BACKUP DATABASE WITH encryptionKey = 'p4ss'", "backupFile", name, sizeof name)) {
+    snprintf(path, sizeof path, "backups/import/%s", name);
+    check_restored(dir, "restored-encrypted", path, "p4ss");
+    check_restore_key_errors(dir, path);
     remove(path);
   }
 

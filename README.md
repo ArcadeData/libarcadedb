@@ -40,6 +40,8 @@ BACKUP DATABASE
 - Outside an explicit transaction, an import commits in batches. A failed import can leave the earlier batches in the database. Inside an explicit transaction, you commit or roll back the whole import, and it stays in memory until then. An import in a `sqlscript` or in `arcadedb_command_batch` also stays in memory until the implicit transaction ends.
 - A missing or malformed source fails with the category `VALIDATION`. When a setting has an invalid value, the call succeeds, but `result` is `FAIL` and `reason` gives the cause.
 
+To restore a backup, call `arcadedb_database_restore` with the path of the archive and the path of a new database, and then open the database. Pass the key if you made the backup with `WITH encryptionKey = '...'`, and `NULL` if not. The [header](include/arcadedb.h) documents the errors and what a failed restore leaves on disk.
+
 The Cypher clause `LOAD CSV` also reads local files: `LOAD CSV WITH HEADERS FROM 'file:///data/people.csv' AS row ...`.
 
 ## Supported platforms
