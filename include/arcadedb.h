@@ -78,7 +78,7 @@ typedef uint64_t arcadedb_params;
 
 typedef enum { ARCADEDB_OK = 0, ARCADEDB_ERROR = 1 } arcadedb_status;
 
-/* arcadedb_database_open flags. */
+/* arcadedb_database_open and arcadedb_database_open_with flags. */
 #define ARCADEDB_OPEN_CREATE    1 /* create the database when absent */
 #define ARCADEDB_OPEN_READ_ONLY 2 /* open an existing database read-only */
 
@@ -129,6 +129,27 @@ void arcadedb_thread_release(void);
  * ARCADEDB_OPEN_READ_ONLY opens an existing one read-only. A missing database without ARCADEDB_OPEN_CREATE is
  * ARGUMENT. *out receives the handle. */
 arcadedb_status arcadedb_database_open(const char *path, int flags, arcadedb_database *out, char **error_json);
+
+/* arcadedb_database_open with engine settings for this database only: `settings` is a params root whose names are the
+ * engine's keys, for example "arcadedb.txWalFlush" (case-insensitive), and whose values are booleans, numbers or strings;
+ * 0 means none. The root stays caller-owned and may be freed afterwards. An unknown key, a value the setting does not
+ * accept, or a setting that is not database-scoped is ARGUMENT; the database is then not opened and not created.
+ * The settings are SAVED WITH THE DATABASE, as by the SQL statement ALTER DATABASE: every later open uses them, by
+ * arcadedb_database_open and by an ArcadeDB server too, until they are changed again. The settings saved earlier and not
+ * named here keep their value. An open with ARCADEDB_OPEN_READ_ONLY saves nothing: the settings then apply until the close,
+ * and arcadedb.dateFormat and arcadedb.dateTimeFormat, which are part of the schema, are ARGUMENT.
+ * On an existing database a setting the engine reads only while it opens the database (for example arcadedb.txWalFiles)
+ * applies from the next open. The page cache is shared by all databases of the process: its settings (for example
+ * arcadedb.maxPageRAM) are accepted and saved, but do not change it.
+ * To change a setting of an open database, run ALTER DATABASE with arcadedb_command. */
+arcadedb_status arcadedb_database_open_with(const char *path, int flags, arcadedb_params settings, arcadedb_database *out,
+                                            char **error_json);
+
+/* Turns read-your-writes on (enabled != 0, the state after every open) or off for all sessions of the database. Off makes
+ * large inserts cheaper: a transaction no longer keeps the records it writes in its cache, and a program must not rely on
+ * reading its own uncommitted writes. Not saved with the database. May be called from any thread at any time while the
+ * database is open; in a transaction that is already open, it applies to the records written after the call. */
+arcadedb_status arcadedb_database_set_read_your_writes(arcadedb_database db, uint8_t enabled, char **error_json);
 
 /* Closes the database. Its sessions and results become invalid (later calls on them fail with ARGUMENT); open
  * transactions are discarded. May be called from any thread, but not concurrently with a call in flight on one of

@@ -617,6 +617,92 @@ static void check_read_only(const char *path) {
   ok(arcadedb_database_close(db, &err), "database_close of a read-only database");
 }
 
+/* Opens the database with up to two integer settings (key2 may be NULL). */
+static arcadedb_status open_with(const char *path, const int flags, const char *key1, const int64_t v1, const char *key2,
+                                 const int64_t v2, arcadedb_database *db, char **error_json) {
+  char *err = NULL;
+  const arcadedb_params p = arcadedb_params_new();
+  ok(arcadedb_params_put_int(p, key1, v1, &err), "params_put_int setting");
+  if (key2 != NULL)
+    ok(arcadedb_params_put_int(p, key2, v2, &err), "params_put_int second setting");
+  const arcadedb_status st = arcadedb_database_open_with(path, flags, p, db, error_json);
+  arcadedb_params_free(p);
+  return st;
+}
+
+/* The number of buckets of a new type, which arcadedb.typeDefaultBuckets decides, and the WAL flush mode in force. */
+static void check_settings_of(const arcadedb_database db, const char *type, const int64_t buckets, const int64_t flush) {
+  char *err = NULL;
+  char text[200];
+  arcadedb_session s = 0;
+  if (!ok(arcadedb_session_open(db, &s, &err), "session_open for the settings"))
+    return;
+  snprintf(text, sizeof text, "CREATE DOCUMENT TYPE %s", type);
+  run_sql(s, text, 0);
+  snprintf(text, sizeof text, "SELECT buckets.size() AS n FROM schema:types WHERE name = '%s'", type);
+  check_count(s, text, buckets, "a new type has the number of buckets of the setting");
+  check_count(s, "SELECT settings[key = 'arcadedb.txWalFlush'][0].value AS n FROM schema:database", flush,
+              "the WAL flush mode is the one of the setting");
+  ok(arcadedb_session_close(s, &err), "session_close for the settings");
+}
+
+static void check_settings(const char *dir) {
+  static const char flush[] = "arcadedb.txWalFlush", buckets[] = "arcadedb.typeDefaultBuckets";
+  char *err = NULL;
+  char a_path[500], b_path[500], bad_path[500];
+  arcadedb_database a = 0, b = 0, bad = 12345;
+  snprintf(a_path, sizeof a_path, "%s/settings_a", dir);
+  snprintf(b_path, sizeof b_path, "%s/settings_b", dir);
+  snprintf(bad_path, sizeof bad_path, "%s/settings_bad", dir);
+
+  if (!ok(open_with(a_path, ARCADEDB_OPEN_CREATE, flush, 2, buckets, 3, &a, &err), "database_open_with") ||
+      !ok(open_with(b_path, ARCADEDB_OPEN_CREATE, flush, 1, buckets, 5, &b, &err), "database_open_with other values"))
+    return;
+  check_settings_of(a, "T1", 3, 2);
+  check_settings_of(b, "T1", 5, 1);
+  ok(arcadedb_database_close(b, &err), "database_close b");
+
+  /* saved with the database, and replaced one by one on an existing one */
+  ok(arcadedb_database_close(a, &err), "database_close a");
+  if (ok(arcadedb_database_open(a_path, 0, &a, &err), "database_open after database_open_with")) {
+    check_settings_of(a, "T2", 3, 2);
+    ok(arcadedb_database_close(a, &err), "database_close a again");
+  }
+  if (ok(open_with(a_path, 0, flush, 1, NULL, 0, &a, &err), "database_open_with on an existing database")) {
+    check_settings_of(a, "T3", 3, 1);
+
+    ok(arcadedb_database_set_read_your_writes(a, 0, &err), "read-your-writes off");
+    arcadedb_session s = 0;
+    if (ok(arcadedb_session_open(a, &s, &err), "session_open with read-your-writes off")) {
+      ok(arcadedb_begin(s, &err), "begin with read-your-writes off");
+      run_sql(s, "INSERT INTO T3 SET n = 1", 0);
+      ok(arcadedb_database_set_read_your_writes(a, 1, &err), "read-your-writes on during a transaction");
+      run_sql(s, "INSERT INTO T3 SET n = 2", 0);
+      ok(arcadedb_commit(s, &err), "commit after the change of read-your-writes");
+      check_count(s, "SELECT count(*) AS n FROM T3", 2, "both inserts are committed");
+      ok(arcadedb_session_close(s, &err), "session_close with read-your-writes off");
+    }
+    ok(arcadedb_database_set_read_your_writes(a, 1, &err), "read-your-writes on");
+    ok(arcadedb_database_close(a, &err), "database_close a last");
+    EXPECT_ERROR(arcadedb_database_set_read_your_writes(a, 1, &err), "ARGUMENT", "read-your-writes of a closed database fails");
+  }
+
+  /* a setting given as text that names a class: the image must be able to load it */
+  arcadedb_params p = arcadedb_params_new();
+  ok(arcadedb_params_put_string(p, "arcadedb.dateImplementation", "java.util.Date", 14, &err), "params_put_string setting");
+  if (ok(arcadedb_database_open_with(a_path, 0, p, &a, &err), "database_open_with a date class"))
+    ok(arcadedb_database_close(a, &err), "database_close with a date class");
+  arcadedb_params_free(p);
+
+  EXPECT_ERROR(open_with(bad_path, ARCADEDB_OPEN_CREATE, "arcadedb.noSuchSetting", 1, NULL, 0, &bad, &err), "ARGUMENT",
+               "an unknown setting fails");
+  CHECK(bad == 0, "database_open_with failure zeroes *out");
+  EXPECT_ERROR(open_with(bad_path, ARCADEDB_OPEN_CREATE, flush, 3, NULL, 0, &bad, &err), "ARGUMENT", "an invalid value fails");
+  EXPECT_ERROR(open_with(bad_path, ARCADEDB_OPEN_CREATE, "arcadedb.queryMaxConcurrent", 1, NULL, 0, &bad, &err), "ARGUMENT",
+               "a setting that is not database-scoped fails");
+  CHECK(!ar_is_dir(bad_path), "a rejected setting creates no database");
+}
+
 int main(void) {
   setvbuf(stdout, NULL, AR_LINE_BUFFERED, 0); /* keep every line when a hung shutdown ends the run at once */
   char *err = NULL;
@@ -870,6 +956,7 @@ int main(void) {
     return 2;
   }
   check_import_export_backup(dir);
+  check_settings(dir);
 
   err = NULL;
   EXPECT_ERROR(arcadedb_begin(0, &err), "ARGUMENT", "begin on handle 0 fails");

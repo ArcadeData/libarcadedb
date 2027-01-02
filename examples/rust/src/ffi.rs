@@ -48,6 +48,14 @@ extern "C" {
     pub fn arcadedb_thread_release();
 
     pub fn arcadedb_database_open(path: *const c_char, flags: c_int, out: *mut Database, error_json: *mut *mut c_char) -> Status;
+    pub fn arcadedb_database_open_with(
+        path: *const c_char,
+        flags: c_int,
+        settings: Params,
+        out: *mut Database,
+        error_json: *mut *mut c_char,
+    ) -> Status;
+    pub fn arcadedb_database_set_read_your_writes(db: Database, enabled: u8, error_json: *mut *mut c_char) -> Status;
     pub fn arcadedb_database_close(db: Database, error_json: *mut *mut c_char) -> Status;
     pub fn arcadedb_database_restore(
         archive: *const c_char,

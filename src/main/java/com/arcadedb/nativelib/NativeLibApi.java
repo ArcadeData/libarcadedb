@@ -2,6 +2,7 @@ package com.arcadedb.nativelib;
 
 import com.arcadedb.database.Database;
 import com.arcadedb.database.DatabaseFactory;
+import com.arcadedb.database.LocalDatabase;
 import com.arcadedb.database.RID;
 import com.arcadedb.engine.ComponentFile;
 import com.arcadedb.query.sql.executor.Result;
@@ -26,30 +27,57 @@ public final class NativeLibApi {
   }
 
   public static long openDatabase(final String path, final int flags) {
+    return openDatabase(path, flags, 0);
+  }
+
+  /**
+   * Opens a database with the engine settings of the params root {@code settings}, by their engine key; 0 means none. They
+   * are checked before the open, apply to this database only, and are saved with it, unless the open is read-only.
+   */
+  public static long openDatabase(final String path, final int flags, final long settings) {
     if (path == null)
       throw new ArgumentException("database path is null");
     final boolean create = (flags & OPEN_CREATE) != 0;
     final boolean readOnly = (flags & OPEN_READ_ONLY) != 0;
+    final DatabaseSettings checked = new DatabaseSettings(args(settings), path, readOnly);
     final DatabaseFactory factory = new DatabaseFactory(path);
+    Database db = null;
     try {
-      final Database db;
-      if (factory.exists())
+      if (factory.exists()) {
         db = readOnly ? factory.open(ComponentFile.MODE.READ_ONLY) : factory.open();
-      else if (!create)
+        checked.applyTo((LocalDatabase) db, readOnly);
+      } else if (!create)
         throw new ArgumentException("database not found: " + path);
       else if (readOnly)
         throw new ArgumentException("cannot create a database in read-only mode: " + path);
-      else
+      else {
+        checked.applyTo(factory.getContextConfiguration());
         db = factory.create();
+        checked.applyFormats((LocalDatabase) db);
+      }
       final NativeDatabase nd = new NativeDatabase(factory, db);
       synchronized (DATABASES) {
         DATABASES.add(nd);
       }
       return Handles.register(nd);
     } catch (final RuntimeException e) {
+      try {
+        if (db != null)
+          db.close();
+      } catch (final RuntimeException closing) {
+        e.addSuppressed(closing);
+      }
       factory.close();
       throw e;
     }
+  }
+
+  /** Turns read-your-writes on or off for every session of the database. The engine does not save it. */
+  public static void setReadYourWrites(final long db, final boolean enabled) {
+    final NativeDatabase nd = Handles.get(db, NativeDatabase.class);
+    if (nd.isClosed())
+      throw new ArgumentException("database is closed");
+    nd.database().setReadYourWrites(enabled);
   }
 
   /**

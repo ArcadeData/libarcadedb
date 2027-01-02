@@ -12,6 +12,8 @@ For `arcadedb_params_put_datetime`, pass the nanoseconds within the second (0 to
 
 To read many rows from a language with slow foreign calls, use `arcadedb_result_next_rows`: one call returns a batch of rows in one buffer. The [header](include/arcadedb.h) documents the encoding, and the [Go](examples/go/rows.go) and [Rust](examples/rust/src/rows.rs) examples decode it.
 
+To set engine settings such as `arcadedb.txWalFlush` for one database, open it with `arcadedb_database_open_with`. The settings are saved with the database.
+
 ## Quickstart
 
 1. Download the [latest release](https://github.com/ArcadeData/libarcadedb/releases/latest) for your [platform](#supported-platforms) and verify the archive against `SHA256SUMS`.
