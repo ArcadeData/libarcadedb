@@ -34,6 +34,9 @@ typedef graal_isolatethread_t T;
 int arcadedb__raw_abi_version(T *t);
 int arcadedb__raw_shutdown(T *t);
 int arcadedb__raw_database_open(T *t, const char *path, int flags, arcadedb_database *out, char **error_json);
+int arcadedb__raw_database_open_with(T *t, const char *path, int flags, arcadedb_params settings, arcadedb_database *out,
+                                     char **error_json);
+int arcadedb__raw_database_set_read_your_writes(T *t, arcadedb_database db, uint8_t enabled, char **error_json);
 int arcadedb__raw_database_close(T *t, arcadedb_database db, char **error_json);
 int arcadedb__raw_database_restore(T *t, const char *archive, const char *path, const char *encryption_key, char **error_json);
 int arcadedb__raw_session_open(T *t, arcadedb_database db, arcadedb_session *out, char **error_json);
@@ -238,6 +241,16 @@ void arcadedb_thread_release(void) {
 arcadedb_status arcadedb_database_open(const char *path, int flags, arcadedb_database *out, char **error_json) {
   ZERO(out);
   STATUS_CALL(database_open, path, flags, out, error_json);
+}
+
+arcadedb_status arcadedb_database_open_with(const char *path, int flags, arcadedb_params settings, arcadedb_database *out,
+                                            char **error_json) {
+  ZERO(out);
+  STATUS_CALL(database_open_with, path, flags, settings, out, error_json);
+}
+
+arcadedb_status arcadedb_database_set_read_your_writes(arcadedb_database db, uint8_t enabled, char **error_json) {
+  STATUS_CALL(database_set_read_your_writes, db, enabled, error_json);
 }
 
 arcadedb_status arcadedb_database_close(arcadedb_database db, char **error_json) {

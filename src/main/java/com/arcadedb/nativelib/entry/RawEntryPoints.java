@@ -94,6 +94,30 @@ final class RawEntryPoints {
     }
   }
 
+  @CEntryPoint(name = "arcadedb__raw_database_open_with")
+  static int databaseOpenWith(final IsolateThread thread, final CCharPointer path, final int flags, final long settings,
+      final CLongPointer out, final CCharPointerPointer errorOut) {
+    try {
+      required(out, "out").write(NativeLibApi.openDatabase(CStrings.utf8(path), flags, settings));
+      return OK;
+    } catch (final Throwable t) {
+      CStrings.writeError(errorOut, t);
+      return ERROR;
+    }
+  }
+
+  @CEntryPoint(name = "arcadedb__raw_database_set_read_your_writes")
+  static int databaseSetReadYourWrites(final IsolateThread thread, final long db, final byte enabled,
+      final CCharPointerPointer errorOut) {
+    try {
+      NativeLibApi.setReadYourWrites(db, enabled != 0);
+      return OK;
+    } catch (final Throwable t) {
+      CStrings.writeError(errorOut, t);
+      return ERROR;
+    }
+  }
+
   @CEntryPoint(name = "arcadedb__raw_database_close")
   static int databaseClose(final IsolateThread thread, final long db, final CCharPointerPointer errorOut) {
     try {
