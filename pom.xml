@@ -35,8 +35,8 @@
     <native-maven-plugin.version>1.1.21</native-maven-plugin.version>
     <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
     <jacoco.version>0.8.16</jacoco.version>
-    <build-helper-maven-plugin.version>3.6.1</build-helper-maven-plugin.version>
-    <maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
+    <build-helper-maven-plugin.version>3.9.0</build-helper-maven-plugin.version>
+    <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
   </properties>
 
   <!-- Snapshots only: lets -Darcadedb.version=26.12.1-SNAPSHOT resolve; releases still come from Maven Central. -->
