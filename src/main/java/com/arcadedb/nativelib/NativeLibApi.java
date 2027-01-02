@@ -131,16 +131,20 @@ public final class NativeLibApi {
     s.checkNoForeignTransaction();
     final Map<String, Object> args = args(params);
     final Database db = s.database();
+    // the importer commits its own batches: a transaction around it would hold the whole import in memory
+    final boolean implicit = !ImportStatement.check(db, language, text, args);
     if (s.inTransaction())
       return register(s, new Cursor(s, db.command(language, text, args)));
     final List<Result> rows = new ArrayList<>();
-    db.begin();
+    if (implicit)
+      db.begin();
     try {
       try (final ResultSet rs = db.command(language, text, args)) {
         while (rs.hasNext())
           rows.add(rs.next());
       }
-      db.commit();
+      if (implicit)
+        db.commit();
     } catch (final Throwable t) {
       try {
         if (db.isTransactionActive())
@@ -172,6 +176,9 @@ public final class NativeLibApi {
     for (final long p : params)
       batch.add(args(p));
     final Database db = s.database();
+    for (final Map<String, Object> args : batch)
+      if (!ImportStatement.check(db, language, text, args))
+        break;
     final boolean implicit = !s.inTransaction();
     if (implicit)
       db.begin();

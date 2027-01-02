@@ -62,6 +62,12 @@
         <exclusion><groupId>org.graalvm.polyglot</groupId><artifactId>js</artifactId></exclusion>
       </exclusions>
     </dependency>
+    <!-- IMPORT, EXPORT and BACKUP DATABASE: the engine loads their implementations from this module by reflection -->
+    <dependency>
+      <groupId>com.arcadedb</groupId>
+      <artifactId>arcadedb-integration</artifactId>
+      <version>${arcadedb.version}</version>
+    </dependency>
     <dependency>
       <groupId>org.graalvm.sdk</groupId>
       <artifactId>nativeimage</artifactId>
@@ -100,8 +106,9 @@
         <version>${maven-surefire-plugin.version}</version>
       </plugin>
       <!--
-        SBOM of what native-image compiles into libarcadedb_core: the compile and runtime dependencies (the engine and its
-        transitive dependencies). The GraalVM SDK (provided) and the test libraries are not in the image, so they are left out.
+        SBOM of what native-image compiles into libarcadedb_core: the compile and runtime dependencies (the engine, its
+        integration module and their transitive dependencies). The GraalVM SDK (provided) and the test libraries are not in
+        the image, so they are left out.
       -->
       <plugin>
         <groupId>org.cyclonedx</groupId>

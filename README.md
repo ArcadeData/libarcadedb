@@ -18,6 +18,30 @@ To read many rows from a language with slow foreign calls, use `arcadedb_result_
 2. Run the [C demo](examples/c/demo.c) from the matching source tag. Follow the commands for [Linux and macOS](examples/README.md#linux-and-macos) or [Windows](examples/README.md#windows).
 3. Include [`arcadedb.h`](include/arcadedb.h) in your application and [ship both libraries](#library-layout). The header explains ownership, threading, errors, and shutdown.
 
+## Import, export, and backup
+
+Run these SQL statements with `arcadedb_command`. Each one returns a row with a `result` column.
+
+```sql
+IMPORT DATABASE 'file:///data/people.csv' WITH documentType = 'Person', documentsFileType = 'csv'
+EXPORT DATABASE file://people.jsonl.tgz
+BACKUP DATABASE
+```
+
+| Statement | Formats | Location |
+|---|---|---|
+| `IMPORT DATABASE` | CSV, JSON, XML, RDF N-Triples, Word2Vec, GloVe, an OrientDB export, a Neo4j JSON export, an ArcadeDB JSONL export; plain or compressed (gzip, zip) | A local file |
+| `EXPORT DATABASE` | ArcadeDB JSONL (`.jsonl.tgz`) | `exports/` below the current directory |
+| `BACKUP DATABASE` | Zip archive | `backups/<database name>/` below the current directory |
+
+- Sources are local files only. An `http://` or `https://` source fails with the category `ARGUMENT` (in a `sqlscript`, `VALIDATION`).
+- GraphML and GraphSON are not supported.
+- A Neo4j export has one JSON object per line. Do not give it the extension `.jsonl`: that extension selects the ArcadeDB format.
+- Outside an explicit transaction, an import commits in batches. A failed import can leave the earlier batches in the database. Inside an explicit transaction, you commit or roll back the whole import, and it stays in memory until then. An import in a `sqlscript` or in `arcadedb_command_batch` also stays in memory until the implicit transaction ends.
+- A missing or malformed source fails with the category `VALIDATION`. When a setting has an invalid value, the call succeeds, but `result` is `FAIL` and `reason` gives the cause.
+
+The Cypher clause `LOAD CSV` also reads local files: `LOAD CSV WITH HEADERS FROM 'file:///data/people.csv' AS row ...`.
+
 ## Supported platforms
 
 The table covers builds from `main`. Release `26.12.1` has archives only for Linux x86_64 and macOS arm64. For Linux arm64 or Windows x64, choose a release with a matching archive or [build from `main`](#build).

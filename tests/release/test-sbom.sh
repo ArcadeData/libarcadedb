@@ -23,6 +23,8 @@ q() { jq -r "$1" "$SBOM"; }
   || fail meta_license "$(q '.metadata.component.licenses')"
 [ "$(q "[.components[] | select(.name == \"arcadedb-engine\") | .version] | join(\",\")")" = "$E" ] && pass engine \
   || fail engine "arcadedb-engine $E not listed"
+[ "$(q "[.components[] | select(.name == \"arcadedb-integration\") | .version] | join(\",\")")" = "$E" ] && pass integration \
+  || fail integration "arcadedb-integration $E not listed"
 # the GraalVM SDK (nativeimage, word) is listed: arcadedb-engine depends on graal-sdk at compile scope, and the image holds it
 for leak in junit-jupiter assertj-core; do
   [ "$(q "[.components[] | select(.name == \"$leak\")] | length")" = 0 ] && pass "no_$leak" || fail "no_$leak" "$leak is listed"

@@ -162,7 +162,8 @@ arcadedb_status arcadedb_query(arcadedb_session s, const char *language, const c
  * committed when the call returns successfully and rolled back on failure (a multi-statement script is one
  * unit), for SQL and Cypher alike. Such an implicit-transaction result is materialized: every row is fetched
  * before the commit, so the whole result is held in memory and an error while fetching fails this call. Inside an
- * explicit transaction the result stays lazy, like a query's. */
+ * explicit transaction the result stays lazy, like a query's. IMPORT DATABASE is the exception: outside an explicit
+ * transaction it commits in batches, so a failed import can leave the earlier batches in the database. */
 arcadedb_status arcadedb_command(arcadedb_session s, const char *language, const char *text, const arcadedb_params params,
                                  arcadedb_result *out, char **error_json);
 

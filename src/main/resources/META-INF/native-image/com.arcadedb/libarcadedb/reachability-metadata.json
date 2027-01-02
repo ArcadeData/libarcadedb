@@ -592,7 +592,150 @@
       "type": "com.arcadedb.graphql.query.GraphQLQueryEngineFactory"
     },
     {
+      "type": "com.arcadedb.gremlin.integration.exporter.format.GraphMLExporterFormat"
+    },
+    {
+      "type": "com.arcadedb.gremlin.integration.exporter.format.GraphSONExporterFormat"
+    },
+    {
+      "type": "com.arcadedb.gremlin.integration.importer.format.GraphMLImporterFormat"
+    },
+    {
+      "type": "com.arcadedb.gremlin.integration.importer.format.GraphSONImporterFormat"
+    },
+    {
       "type": "com.arcadedb.gremlin.query.GremlinQueryEngineFactory"
+    },
+    {
+      "type": "com.arcadedb.integration.backup.Backup",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.Database",
+            "java.lang.String"
+          ]
+        },
+        {
+          "name": "backupDatabase",
+          "parameterTypes": []
+        },
+        {
+          "name": "setAbortCheck",
+          "parameterTypes": [
+            "java.lang.Runnable"
+          ]
+        },
+        {
+          "name": "setCompressionLevel",
+          "parameterTypes": [
+            "int"
+          ]
+        },
+        {
+          "name": "setCompressionThreads",
+          "parameterTypes": [
+            "int"
+          ]
+        },
+        {
+          "name": "setDirectory",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        },
+        {
+          "name": "setEncryptionAlgorithm",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        },
+        {
+          "name": "setEncryptionKey",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        },
+        {
+          "name": "setMaxMBPerSecond",
+          "parameterTypes": [
+            "int"
+          ]
+        },
+        {
+          "name": "setVerboseLevel",
+          "parameterTypes": [
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.integration.exporter.Exporter",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.Database",
+            "java.lang.String"
+          ]
+        },
+        {
+          "name": "exportDatabase",
+          "parameterTypes": []
+        },
+        {
+          "name": "setFormat",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        },
+        {
+          "name": "setSettings",
+          "parameterTypes": [
+            "java.util.Map"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.integration.importer.AbstractImporter",
+      "methods": [
+        {
+          "name": "setSettings",
+          "parameterTypes": [
+            "java.util.Map"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.arcadedb.integration.importer.Importer",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.arcadedb.database.Database",
+            "java.lang.String"
+          ]
+        },
+        {
+          "name": "load",
+          "parameterTypes": []
+        },
+        {
+          "name": "setAllowLocalUrls",
+          "parameterTypes": [
+            "boolean"
+          ]
+        },
+        {
+          "name": "setAllowedLocalPaths",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
     },
     {
       "type": "com.arcadedb.log.LogFormatter",

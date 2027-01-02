@@ -371,6 +371,150 @@ static int check_conflict(arcadedb_database db, const arcadedb_session s) {
   return 1;
 }
 
+static int write_file(const char *path, const char *content) {
+  FILE *f = fopen(path, "wb");
+  if (f == NULL)
+    return 0;
+  const size_t len = strlen(content);
+  const int good = fwrite(content, 1, len, f) == len;
+  return fclose(f) == 0 && good;
+}
+
+/* Runs a command whose first row reports "result": "OK"; copies the string `column` of that row to buf when it is not NULL. */
+static int tool_ok(const arcadedb_session s, const char *text, const char *column, char *buf, const size_t cap) {
+  char *err = NULL;
+  arcadedb_result r = 0;
+  arcadedb_value row = 0;
+  if (!ok(arcadedb_command(s, "sql", text, 0, &r, &err), text))
+    return 0;
+  int good = ok(arcadedb_result_next(r, &row, &err), "result_next of the report");
+  if (good) {
+    good = is_text(arcadedb_value_map_get(row, "result"), ARCADEDB_KIND_STRING, "OK");
+    CHECK(good, "the report says OK");
+    if (column != NULL) {
+      size_t len = 0;
+      const char *v = arcadedb_value_string(arcadedb_value_map_get(row, column), &len);
+      good = good && v != NULL && len < cap;
+      CHECK(v != NULL && len < cap, column);
+      if (good) {
+        memcpy(buf, v, len);
+        buf[len] = 0;
+      }
+    }
+  }
+  arcadedb_result_close(r);
+  return good;
+}
+
+/* Writes content to dir/name and imports it with the SQL statement; `with` is its WITH clause or "". */
+static int import_file(const arcadedb_session s, const char *dir, const char *name, const char *content, const char *with) {
+  char file[600], text[1200];
+  snprintf(file, sizeof file, "%s/%s", dir, name);
+  CHECK(write_file(file, content), name);
+  snprintf(text, sizeof text, "IMPORT DATABASE 'file://%s' %s", file, with);
+  return tool_ok(s, text, NULL, NULL, 0);
+}
+
+static void check_count(const arcadedb_session s, const char *query, const int64_t expected, const char *what) {
+  int64_t n = -1;
+  if (first_int(s, query, "n", &n))
+    CHECK(n == expected, what);
+}
+
+/* IMPORT, EXPORT and BACKUP DATABASE and LOAD CSV on local files, in databases of their own below dir. */
+static void check_import_export_backup(const char *temp_dir) {
+  static const char people[] = "{\"People\":[{\"id\":1,\"name\":\"Ann\"},{\"id\":2,\"name\":\"Bob\"}]}";
+  static const char mapping[] = "WITH mapping = {\"People\": [{\"@cat\": \"v\", \"@type\": \"Person\", \"@id\": \"id\"}]}";
+  static const char neo4j[] =
+      "{\"type\":\"node\",\"id\":\"0\",\"labels\":[\"User\"],\"properties\":{\"name\":\"Adam\",\"age\":42}}\n"
+      "{\"type\":\"node\",\"id\":\"1\",\"labels\":[\"User\"],\"properties\":{\"name\":\"Jim\",\"age\":43}}\n"
+      "{\"id\":\"0\",\"type\":\"relationship\",\"label\":\"KNOWS\",\"properties\":{\"since\":1993},"
+      "\"start\":{\"id\":\"0\",\"labels\":[\"User\"]},\"end\":{\"id\":\"1\",\"labels\":[\"User\"]}}\n";
+  static const char orientdb[] =
+      "{\"info\":{\"name\":\"small\",\"default-cluster-id\":3,\"exporter-version\":12,\"engine-version\":\"3.1.13\","
+      "\"engine-build\":\"test\",\"storage-config-version\":23,\"schema-version\":4,\"schemaRecordId\":\"#0:1\","
+      "\"indexMgrRecordId\":\"#0:2\"},\"clusters\":[{\"name\":\"internal\",\"id\":0},{\"name\":\"index\",\"id\":1},"
+      "{\"name\":\"manindex\",\"id\":2},{\"name\":\"default\",\"id\":3}],\"schema\":{\"version\":1,\"blob-clusters\":[],"
+      "\"classes\":[{\"name\":\"Account\",\"default-cluster-id\":3,\"cluster-ids\":[3],\"cluster-selection\":\"round-robin\","
+      "\"properties\":[{\"name\":\"balance\",\"type\":\"LONG\",\"collate\":\"default\"}]}]},\"records\":["
+      "{\"@type\":\"d\",\"@rid\":\"#0:1\",\"@version\":1},{\"@type\":\"d\",\"@rid\":\"#0:2\",\"@version\":1,\"indexes\":[]},"
+      "{\"@type\":\"d\",\"@rid\":\"#3:0\",\"@class\":\"Account\",\"@version\":1,\"balance\":9007199254740993,\"code\":42,"
+      "\"@fieldTypes\":\"balance=l\"}]}";
+  char *err = NULL;
+  char dir[400], path[600], text[1200], name[256];
+  arcadedb_database db = 0, copy = 0;
+  arcadedb_session s = 0;
+  arcadedb_result r = 0;
+
+  /* a backslash of a Windows path is an escape in a SQL or Cypher string */
+  snprintf(dir, sizeof dir, "%s", temp_dir);
+  for (char *c = dir; *c != 0; c++)
+    if (*c == '\\')
+      *c = '/';
+
+  snprintf(path, sizeof path, "%s/import", dir);
+  if (!ok(arcadedb_database_open(path, ARCADEDB_OPEN_CREATE, &db, &err), "database_open for the imports"))
+    return;
+  if (!ok(arcadedb_session_open(db, &s, &err), "session_open for the imports"))
+    return;
+
+  if (import_file(s, dir, "rows.csv", "id,name\n1,Ann\n2,Bob\n", "WITH documentType = 'CsvRow', documentsFileType = 'csv'"))
+    check_count(s, "SELECT count(*) AS n FROM CsvRow WHERE name IN ['Ann', 'Bob']", 2, "a CSV import has its 2 rows");
+  if (import_file(s, dir, "people.json", people, mapping))
+    check_count(s, "SELECT count(*) AS n FROM Person WHERE name IN ['Ann', 'Bob']", 2, "a JSON import has its 2 vertices");
+  if (import_file(s, dir, "orientdb.json", orientdb, ""))
+    check_count(s, "SELECT balance AS n FROM Account", INT64_C(9007199254740993), "an OrientDB import keeps a LONG exact");
+  if (import_file(s, dir, "neo4j.json", neo4j, "")) {
+    check_count(s, "SELECT out('KNOWS').size() AS n FROM User WHERE name = 'Adam'", 1, "a Neo4j import has its relationship");
+    check_count(s, "SELECT since AS n FROM KNOWS", 1993, "a Neo4j import has the relationship's property");
+  }
+
+  snprintf(path, sizeof path, "%s/load.csv", dir);
+  CHECK(write_file(path, "name,age\nAnn,41\nBob,42\n"), "load.csv");
+  snprintf(text, sizeof text, "LOAD CSV WITH HEADERS FROM '%s' AS row CREATE (:Loaded {name: row.name, age: toInteger(row.age)})", path);
+  if (ok(arcadedb_command(s, "opencypher", text, 0, &r, &err), "cypher LOAD CSV")) {
+    arcadedb_result_close(r);
+    check_count(s, "SELECT age AS n FROM Loaded WHERE name = 'Bob'", 42, "LOAD CSV reads a local file");
+  }
+
+  snprintf(text, sizeof text, "IMPORT DATABASE 'file://%s/absent.csv'", dir);
+  EXPECT_ERROR(arcadedb_command(s, "sql", text, 0, &r, &err), "VALIDATION", "an import of a missing file fails");
+  snprintf(path, sizeof path, "%s/broken.json", dir);
+  CHECK(write_file(path, "{\"People\":[{\"id\":3},{\"id\":"), "broken.json");
+  snprintf(text, sizeof text, "IMPORT DATABASE 'file://%s' %s", path, mapping);
+  EXPECT_ERROR(arcadedb_command(s, "sql", text, 0, &r, &err), "VALIDATION", "an import of a malformed file fails");
+  EXPECT_ERROR(arcadedb_command(s, "sql", "IMPORT DATABASE http://127.0.0.1:1/rows.csv", 0, &r, &err), "ARGUMENT",
+               "an import from http fails");
+
+  /* the engine writes exports/ and backups/ under the current directory */
+  if (tool_ok(s, "EXPORT DATABASE file://arcadedb-smoke.jsonl.tgz WITH overwrite = true", NULL, NULL, 0)) {
+    arcadedb_session cs = 0;
+    snprintf(path, sizeof path, "%s/copy", dir);
+    if (ok(arcadedb_database_open(path, ARCADEDB_OPEN_CREATE, &copy, &err), "database_open for the copy") &&
+        ok(arcadedb_session_open(copy, &cs, &err), "session_open for the copy")) {
+      if (tool_ok(cs, "IMPORT DATABASE 'file://exports/arcadedb-smoke.jsonl.tgz'", NULL, NULL, 0)) {
+        check_count(cs, "SELECT count(*) AS n FROM Person", 2, "the import of an export has the vertices");
+        check_count(cs, "SELECT since AS n FROM KNOWS WHERE @in.name = 'Jim'", 1993, "the import of an export has the edge");
+      }
+      ok(arcadedb_session_close(cs, &err), "session_close of the copy");
+      ok(arcadedb_database_close(copy, &err), "database_close of the copy");
+    }
+    remove("exports/arcadedb-smoke.jsonl.tgz");
+  }
+  if (tool_ok(s, "BACKUP DATABASE", "backupFile", name, sizeof name)) {
+    unsigned char magic[2] = { 0, 0 };
+    snprintf(path, sizeof path, "backups/import/%s", name);
+    FILE *archive = fopen(path, "rb");
+    CHECK(archive != NULL && fread(magic, 1, 2, archive) == 2 && magic[0] == 'P' && magic[1] == 'K', "the backup is a zip archive");
+    if (archive != NULL)
+      fclose(archive);
+    remove(path);
+  }
+
+  ok(arcadedb_session_close(s, &err), "session_close after the imports");
+  ok(arcadedb_database_close(db, &err), "database_close after the imports");
+}
+
 /* Reopens the closed database of main, whose type B has 3 rows. */
 static void check_read_only(const char *path) {
   char *err = NULL;
@@ -645,6 +789,7 @@ int main(void) {
     fprintf(stderr, "cannot start a thread\n");
     return 2;
   }
+  check_import_export_backup(dir);
 
   err = NULL;
   EXPECT_ERROR(arcadedb_begin(0, &err), "ARGUMENT", "begin on handle 0 fails");
