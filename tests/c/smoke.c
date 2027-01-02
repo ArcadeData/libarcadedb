@@ -468,13 +468,25 @@ static void check_restore_errors(const char *dir, const char *archive) {
   if (f != NULL)
     fclose(f);
   EXPECT_ERROR(arcadedb_database_restore(damaged, path, NULL, &err), "VALIDATION", "a restore of an incomplete archive fails");
-  EXPECT_ERROR(arcadedb_database_restore(archive, path, "wrong", &err), "VALIDATION", "a restore with a wrong key fails");
+  EXPECT_ERROR(arcadedb_database_restore(archive, path, "p4ss", &err), "VALIDATION", "a restore of a plain archive with a key fails");
   EXPECT_ERROR(arcadedb_database_restore("http://127.0.0.1:1/copy.zip", path, NULL, &err), "ARGUMENT", "a restore from http fails");
   EXPECT_ERROR(arcadedb_database_restore(NULL, path, NULL, &err), "ARGUMENT", "a restore of a NULL archive fails");
   CHECK(!ar_is_dir(path), "a failed restore leaves nothing at the target");
 
   snprintf(path, sizeof path, "%s/import", dir);
   EXPECT_ERROR(arcadedb_database_restore(archive, path, NULL, &err), "ARGUMENT", "a restore over an existing database fails");
+}
+
+/* Restores of an encrypted archive without its key: each one leaves nothing at the target. */
+static void check_restore_key_errors(const char *dir, const char *archive) {
+  char *err = NULL;
+  char path[600];
+  snprintf(path, sizeof path, "%s/not-decrypted", dir);
+  EXPECT_ERROR(arcadedb_database_restore(archive, path, "wrong", &err), "VALIDATION",
+               "a restore of an encrypted archive with a wrong key fails");
+  EXPECT_ERROR(arcadedb_database_restore(archive, path, NULL, &err), "VALIDATION",
+               "a restore of an encrypted archive without a key fails");
+  CHECK(!ar_is_dir(path), "a restore without the right key leaves nothing at the target");
 }
 
 /* IMPORT, EXPORT and BACKUP DATABASE and LOAD CSV on local files, in databases of their own below dir. */
@@ -575,6 +587,7 @@ static void check_import_export_backup(const char *temp_dir) {
   if (tool_ok(s, "BACKUP DATABASE WITH encryptionKey = 'p4ss'", "backupFile", name, sizeof name)) {
     snprintf(path, sizeof path, "backups/import/%s", name);
     check_restored(dir, "restored-encrypted", path, "p4ss");
+    check_restore_key_errors(dir, path);
     remove(path);
   }
 

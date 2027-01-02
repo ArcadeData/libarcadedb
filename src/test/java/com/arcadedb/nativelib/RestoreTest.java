@@ -191,6 +191,18 @@ class RestoreTest {
     assertNothingLeft();
   }
 
+  /** The archive is good, but the engine cannot create a directory below a regular file. */
+  @Test
+  void failureToWriteFilesIsAnInternalError() throws IOException {
+    final Path archive = backup("copy.zip", "");
+    final Path file = Files.writeString(dir.resolve("file"), "content");
+    final JSONObject e = failure(archive.toString(), file.resolve("restored").toString(), null);
+    assertThat(e.getString("category")).as(e.toString()).isEqualTo("INTERNAL");
+    assertThat(e.getString("exception")).isEqualTo("RestoreException");
+    assertThat(file).hasContent("content");
+    assertNothingLeft();
+  }
+
   @Test
   void existingDatabaseIsNotReplaced() {
     final Path archive = backup("copy.zip", "");
