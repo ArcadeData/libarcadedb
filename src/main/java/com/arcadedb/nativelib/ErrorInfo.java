@@ -1,6 +1,9 @@
 package com.arcadedb.nativelib;
 
 import com.arcadedb.exception.ErrorCategory;
+import com.arcadedb.integration.backup.BackupException;
+import com.arcadedb.integration.exporter.ExportException;
+import com.arcadedb.integration.importer.ImportException;
 import com.arcadedb.serializer.json.JSONObject;
 
 /** Turns a thrown exception into the error JSON returned across the C ABI. */
@@ -16,9 +19,16 @@ public final class ErrorInfo {
       named = t;
     } else {
       final ErrorCategory c = ErrorCategory.of(t);
-      category = c == ErrorCategory.SERVER ? "INTERNAL" : c.name();
-      final Throwable cause = ErrorCategory.classifiedCause(t);
-      named = cause != null ? cause : t;
+      final Throwable tool = c == ErrorCategory.SERVER ? integrationCause(t) : null;
+      if (tool != null) {
+        // the SQL statement wraps it in an exception whose message does not say what failed
+        category = tool instanceof ImportException ? "VALIDATION" : "INTERNAL";
+        named = tool;
+      } else {
+        category = c == ErrorCategory.SERVER ? "INTERNAL" : c.name();
+        final Throwable cause = ErrorCategory.classifiedCause(t);
+        named = cause != null ? cause : t;
+      }
     }
     final String message = named.getMessage();
     return new JSONObject().put("category", category)
@@ -26,5 +36,13 @@ public final class ErrorInfo {
         .put("exception", named.getClass().getSimpleName())
         .put("message", message == null ? "" : message)
         .toString();
+  }
+
+  /** The first import, export or backup failure of the cause chain, or null. */
+  private static Throwable integrationCause(final Throwable t) {
+    for (Throwable c = t; c != null; c = c.getCause())
+      if (c instanceof ImportException || c instanceof ExportException || c instanceof BackupException)
+        return c;
+    return null;
   }
 }
