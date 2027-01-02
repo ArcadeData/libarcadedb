@@ -85,6 +85,14 @@ public final class NativeLibApi {
     nd.close();
   }
 
+  /**
+   * Restores the backup archive, a local file, to a new database at {@code path} and does not open it. Nothing may exist at
+   * {@code path}. {@code encryptionKey} is the key of an encrypted archive, or null.
+   */
+  public static void restoreDatabase(final String archive, final String path, final String encryptionKey) {
+    DatabaseRestore.run(archive, path, encryptionKey);
+  }
+
   public static long openSession(final long db) {
     final Session s = Handles.get(db, NativeDatabase.class).openSession();
     final long handle = Handles.register(s);

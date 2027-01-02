@@ -105,6 +105,18 @@ final class RawEntryPoints {
     }
   }
 
+  @CEntryPoint(name = "arcadedb__raw_database_restore")
+  static int databaseRestore(final IsolateThread thread, final CCharPointer archive, final CCharPointer path,
+      final CCharPointer encryptionKey, final CCharPointerPointer errorOut) {
+    try {
+      NativeLibApi.restoreDatabase(CStrings.utf8(archive), CStrings.utf8(path), CStrings.utf8(encryptionKey));
+      return OK;
+    } catch (final Throwable t) {
+      CStrings.writeError(errorOut, t);
+      return ERROR;
+    }
+  }
+
   @CEntryPoint(name = "arcadedb__raw_session_open")
   static int sessionOpen(final IsolateThread thread, final long db, final CLongPointer out, final CCharPointerPointer errorOut) {
     try {

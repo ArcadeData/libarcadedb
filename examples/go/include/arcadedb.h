@@ -136,6 +136,20 @@ arcadedb_status arcadedb_database_open(const char *path, int flags, arcadedb_dat
  * results are released, so every string or byte pointer read from them dangles afterwards. */
 arcadedb_status arcadedb_database_close(arcadedb_database db, char **error_json);
 
+/* Restores the backup archive `archive`, which BACKUP DATABASE wrote, to a new database at `path` (both UTF-8,
+ * NUL-terminated paths). It does not open the database: call arcadedb_database_open next.
+ *   - `archive` is a local file. A URL is ARGUMENT, and so is a file or directory name that contains "..".
+ *   - encryption_key is the encryptionKey of the backup (UTF-8, NUL-terminated), or NULL for an archive that is not
+ *     encrypted. An empty key is ARGUMENT. Only the default encryption algorithm, AES, is supported.
+ *   - It never overwrites: when anything exists at `path`, also an empty directory, the call fails with ARGUMENT.
+ *   - A missing, incomplete or damaged archive, and a missing or wrong key, are VALIDATION. A failure to read or write
+ *     files, such as a full disk, is INTERNAL.
+ * The archive is extracted and checked in a hidden directory next to `path`, `.<name>.restore-<number>`, which gets the
+ * name `path` at the end. When the restore fails, that directory is deleted and nothing is left at `path`; missing
+ * parent directories that the call created stay. When the process stops during the restore, the hidden directory can stay:
+ * it is safe to delete it. May be called from any thread. */
+arcadedb_status arcadedb_database_restore(const char *archive, const char *path, const char *encryption_key, char **error_json);
+
 /* ---- Sessions and transactions ---- */
 
 /* Opens a session bound to the calling OS thread. */

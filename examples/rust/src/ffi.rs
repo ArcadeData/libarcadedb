@@ -49,6 +49,12 @@ extern "C" {
 
     pub fn arcadedb_database_open(path: *const c_char, flags: c_int, out: *mut Database, error_json: *mut *mut c_char) -> Status;
     pub fn arcadedb_database_close(db: Database, error_json: *mut *mut c_char) -> Status;
+    pub fn arcadedb_database_restore(
+        archive: *const c_char,
+        path: *const c_char,
+        encryption_key: *const c_char,
+        error_json: *mut *mut c_char,
+    ) -> Status;
 
     pub fn arcadedb_session_open(db: Database, out: *mut Session, error_json: *mut *mut c_char) -> Status;
     pub fn arcadedb_session_close(s: Session, error_json: *mut *mut c_char) -> Status;
