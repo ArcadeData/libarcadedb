@@ -211,6 +211,28 @@ class DatabaseSettingsTest {
   }
 
   @Test
+  void aRefusedDateTimeFormatDoesNotSaveTheDateFormatGivenWithIt() {
+    final long db = create(path, Map.of("arcadedb.dateTimeFormat", "dd/MM/yyyy HH:mm"));
+    final String dateFormat = engine(db).getSchema().getDateFormat();
+    final long s = NativeLibApi.openSession(db);
+    NativeLibApi.closeCursor(NativeLibApi.command(s, "sql", "CREATE DOCUMENT TYPE T", 0));
+    NativeLibApi.closeCursor(NativeLibApi.command(s, "sql", "CREATE PROPERTY T.d DATETIME (min '31/01/2020 10:00')", 0));
+    NativeLibApi.closeDatabase(db);
+    // the date format alone is accepted: only the datetime format makes the minimum unreadable
+    assertRejected(0, Map.of("arcadedb.dateFormat", "yyyy.MM.dd", "arcadedb.dateTimeFormat", "yyyy.MM.dd HH:mm", WAL_FLUSH, 2L),
+        "T.d");
+
+    final long again = NativeLibApi.openDatabase(path, 0);
+    assertThat(engine(again).getSchema().getDateFormat()).isEqualTo(dateFormat);
+    assertThat(engine(again).getSchema().getDateTimeFormat()).isEqualTo("dd/MM/yyyy HH:mm");
+    assertThat(walFlush(again)).isEqualTo(WALFile.FlushType.NO);
+    NativeLibApi.closeDatabase(again);
+
+    final long accepted = open(path, 0, Map.of("arcadedb.dateFormat", "yyyy.MM.dd"));
+    assertThat(engine(accepted).getSchema().getDateFormat()).isEqualTo("yyyy.MM.dd");
+  }
+
+  @Test
   void settingsHandleZeroMeansNoneAndAFreedHandleFails() {
     NativeLibApi.closeDatabase(NativeLibApi.openDatabase(path, NativeLibApi.OPEN_CREATE, 0));
     final long p = NativeLibApi.paramsNew();

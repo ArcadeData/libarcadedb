@@ -67,6 +67,13 @@ final class DatabaseSettings {
 
   /** Sets the date formats of an open database, which its schema saves. */
   void applyFormats(final LocalDatabase database) {
+    // each setter saves the schema on its own: a datetime format the second one would refuse must fail before the first
+    if (values.get(GlobalConfiguration.DATE_FORMAT) instanceof String dateFormat
+        && values.get(GlobalConfiguration.DATE_TIME_FORMAT) instanceof String dateTimeFormat
+        && !dateTimeFormat.equals(database.getSchema().getDateTimeFormat()))
+      DocumentValidator.requireDateConstraintsSatisfiableUnder(database, "the datetime format to '" + dateTimeFormat + "'",
+          database.getSerializer().getDateImplementation(), database.getSerializer().getDateTimeImplementation(),
+          dateTimeFormat, dateFormat);
     if (values.get(GlobalConfiguration.DATE_FORMAT) instanceof String format)
       database.getSchema().setDateFormat(format);
     if (values.get(GlobalConfiguration.DATE_TIME_FORMAT) instanceof String format)
