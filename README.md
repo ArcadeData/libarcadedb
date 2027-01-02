@@ -1,6 +1,7 @@
 # libarcadedb
 
 [![CI](https://github.com/ArcadeData/libarcadedb/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ArcadeData/libarcadedb/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/github/ArcadeData/libarcadedb/graph/badge.svg?token=NIpSXRwR3X)](https://codecov.io/github/ArcadeData/libarcadedb)
 [![Latest release](https://img.shields.io/github/v/release/ArcadeData/libarcadedb)](https://github.com/ArcadeData/libarcadedb/releases/latest)
 [![License](https://img.shields.io/github/license/ArcadeData/libarcadedb)](LICENSE)
 
